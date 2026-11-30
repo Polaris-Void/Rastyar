@@ -1,6 +1,6 @@
 # Rastyar (راستیار)
 
-[فارسی](README-FA.md) | **English**
+[فارسی](README.FA.md) | **English**
 
 > A Chrome (MV3) extension that fixes RTL/LTR text direction **paragraph-by-paragraph** on any web page — with 10 bundled Persian fonts (Vazirmatn by default), a smart per-page detector, and a glass-style popup that follows your system theme.
 
