@@ -1,0 +1,742 @@
+/* ════════════════════════════════════════════════════════════════
+   Rastyar — Liquid Glass popup
+   Glass layers, ambient aurora, Meta-style spring motion,
+   system theme default (dark/light/auto), Vazirmatn UI font.
+   ════════════════════════════════════════════════════════════════ */
+
+@font-face {
+  font-family: "Vazirmatn";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/Vazirmatn-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Vazirmatn";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/Vazirmatn-Bold.woff2") format("woff2");
+}
+
+/* ── Theme tokens ── */
+:root {
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --radius-card: 16px;
+}
+
+html[data-theme="dark"] {
+  --bg-1: #0b0f1a;
+  --bg-2: #111a2e;
+
+  --glass-bg: rgba(18, 26, 43, 0.52);
+  --glass-brilliant: rgba(125, 155, 200, 0.10);
+  --glass-blur: 22px;
+  --glass-sat: 1.6;
+
+  --stroke: rgba(148, 178, 224, 0.16);
+  --stroke-hi: rgba(168, 196, 240, 0.32);
+
+  --text-strong: #eef3fb;
+  --text: #c6d2e4;
+  --muted: #7b8aa5;
+
+  --accent: #2dd4bf;
+  --accent-soft: rgba(45, 212, 191, 0.14);
+  --accent-border: rgba(45, 212, 191, 0.34);
+  --accent-strong: #0d9488;
+
+  --knob: #cdd8e8;
+  --track: rgba(120, 140, 170, 0.28);
+  --knob-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+
+  --chip-bg: rgba(56, 74, 108, 0.32);
+
+  --notice-bg: rgba(190, 90, 80, 0.14);
+  --notice-border: rgba(220, 110, 95, 0.32);
+  --notice-text: #e8a9a0;
+
+  --focus-ring: rgba(45, 212, 191, 0.45);
+
+  --scroll-track: transparent;
+  --scroll-thumb: rgba(120, 144, 180, 0.32);
+  --scroll-thumb-hover: rgba(140, 166, 200, 0.5);
+}
+
+html[data-theme="light"] {
+  --bg-1: #f2f5fa;
+  --bg-2: #e4eaf4;
+
+  --glass-bg: rgba(255, 255, 255, 0.66);
+  --glass-brilliant: rgba(255, 255, 255, 0.85);
+  --glass-blur: 20px;
+  --glass-sat: 1.8;
+
+  --stroke: rgba(160, 180, 210, 0.45);
+  --stroke-hi: rgba(255, 255, 255, 0.95);
+
+  --text-strong: #14203a;
+  --text: #3a4964;
+  --muted: #5d6c86;
+
+  --accent: #0b7d72;
+  --accent-soft: rgba(11, 125, 114, 0.14);
+  --accent-border: rgba(11, 125, 114, 0.45);
+  --accent-strong: #0b7d72;
+
+  --knob: #ffffff;
+  --track: rgba(90, 115, 150, 0.32);
+  --knob-shadow: 0 1px 3px rgba(20, 40, 70, 0.3), 0 0 0 1px rgba(160, 180, 210, 0.25);
+
+  --chip-bg: rgba(255, 255, 255, 0.6);
+
+  --notice-bg: rgba(200, 80, 70, 0.1);
+  --notice-border: rgba(190, 80, 70, 0.28);
+  --notice-text: #9a3a2e;
+
+  --focus-ring: rgba(11, 125, 114, 0.4);
+
+  --scroll-track: transparent;
+  --scroll-thumb: rgba(90, 115, 150, 0.3);
+  --scroll-thumb-hover: rgba(70, 95, 130, 0.5);
+}
+
+/* ── Base ── */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: "Vazirmatn", Tahoma, "Segoe UI", system-ui, -apple-system, sans-serif;
+  direction: rtl;
+  overflow: hidden; /* the inner scroller owns all scrolling */
+  background: linear-gradient(160deg, var(--bg-1), var(--bg-2));
+  color: var(--text);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Popup shell: the window frame ── */
+.popup-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 356px;
+  height: 592px;
+  overflow: hidden;
+  /* Flush with the popup window on every edge: the background reaches the
+     true corners with no shell-level curvature, so nothing mismatches the
+     window frame — the OS window rounding clips everything uniformly. */
+  isolation: isolate;
+  animation: shellIn 0.34s var(--ease-out) both;
+}
+
+@keyframes shellIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* ── Aurora ambience (Meta-style soft moving glows behind the glass) ── */
+.aurora {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(46px);
+  opacity: 0.6;
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform;
+}
+
+.aurora.a1 {
+  width: 240px;
+  height: 240px;
+  top: -70px;
+  right: -60px;
+  background: radial-gradient(circle at 40% 40%, rgba(45, 212, 191, 0.5), transparent 65%);
+  animation: drift1 14s ease-in-out infinite alternate;
+}
+
+.aurora.a2 {
+  width: 220px;
+  height: 220px;
+  bottom: -70px;
+  left: -50px;
+  background: radial-gradient(circle at 55% 55%, rgba(212, 165, 83, 0.4), transparent 62%);
+  animation: drift2 18s ease-in-out infinite alternate;
+}
+
+@keyframes drift1 {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(-26px, 20px) scale(1.12); }
+}
+
+@keyframes drift2 {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(22px, -16px) scale(1.08); }
+}
+
+/* ── The dedicated inner scroller (fixes the side scrollbar issue) ── */
+.popup-scroll {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+}
+
+.popup-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.popup-scroll::-webkit-scrollbar-track {
+  background: var(--scroll-track);
+}
+
+.popup-scroll::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 999px;
+}
+
+.popup-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--scroll-thumb-hover);
+}
+
+.popup-inner {
+  padding: 14px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ── Liquid Glass surface ── */
+.glass {
+  position: relative;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-card);
+  box-shadow:
+    inset 0 1px 0 var(--stroke-hi),
+    0 8px 24px -12px rgba(4, 10, 22, 0.55);
+}
+
+/* specular highlight streak on each glass card */
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    115deg,
+    var(--glass-brilliant) 0%,
+    transparent 28%,
+    transparent 74%,
+    var(--glass-brilliant) 100%
+  );
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+/* ── Header ── */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.logo-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: linear-gradient(155deg, #16213c, #0d1526 68%);
+  border: 1px solid rgba(212, 165, 83, 0.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.brand-text {
+  min-width: 0;
+}
+
+.title {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--text-strong);
+  letter-spacing: 0.2px;
+  line-height: 1.3;
+}
+
+.subtitle {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 220px;
+}
+
+/* theme button */
+.icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  border: 1px solid var(--stroke);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.28s var(--ease-spring), background 0.18s ease, color 0.18s ease;
+}
+
+.icon-btn:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+  transform: scale(1.08);
+}
+
+.icon-btn:active {
+  transform: scale(0.94);
+}
+
+.icon-btn svg {
+  grid-area: 1 / 1;
+}
+
+html[data-theme="auto"] .icon-auto { display: block; }
+html[data-theme="auto"] .icon-moon { display: none; }
+html[data-theme="auto"] .icon-sun { display: none; }
+html[data-theme="dark"] .icon-auto { display: none; }
+html[data-theme="dark"] .icon-moon { display: none; }
+html[data-theme="dark"] .icon-sun { display: block; }
+html[data-theme="light"] .icon-auto { display: none; }
+html[data-theme="light"] .icon-moon { display: block; }
+html[data-theme="light"] .icon-sun { display: none; }
+
+/* ── Cards ── */
+.card {
+  padding: 12px 14px;
+  transition: border-color 0.2s ease;
+}
+
+.card:hover {
+  border-color: var(--stroke-hi);
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.section-head.stack {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.card-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.card-hint {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+/* ── Per-site toggle card ── */
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.toggle-info {
+  min-width: 0;
+}
+
+.label-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-pill {
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--chip-bg);
+  border: 1px solid var(--stroke);
+  transition: all 0.24s var(--ease-out);
+}
+
+.status-pill.active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+/* ── Switch (iOS-style, spring) ──
+   Border-aware symmetric geometry. The knob is positioned by top/bottom
+   insets inside the slider's CONTENT box (border shrinks it by 1px per
+   side), so it centers perfectly (3px above AND below). Horizontally,
+   left:3px measures from the content box's left edge; the ON-state
+   travel compensates the 2px of border so the knob lands at the FAR
+   end with the same 3px visual gap as at the near end.
+   big:   40x22 → content 38x20, knob 14, travel = 38-14-3-3+2 = 20px
+   small: 34x19 → content 32x17, knob 11, travel = 32-11-3-3+2 = 17px */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.switch .slider {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--track);
+  border: 1px solid var(--stroke);
+  transition: background 0.24s ease, border-color 0.24s ease;
+  cursor: pointer;
+}
+
+/* knob: width 14 + top/bottom 3 each = 20 = content height (22 - 2×border) */
+.switch .slider::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: 14px;
+  border-radius: 50%;
+  background: var(--knob);
+  box-shadow: var(--knob-shadow);
+  transition: transform 0.3s var(--ease-spring);
+}
+
+.switch input:checked + .slider {
+  background: var(--accent-strong);
+  border-color: var(--accent-border);
+}
+
+.switch input:checked + .slider::before {
+  transform: translateX(20px);
+}
+
+.switch input:disabled + .slider {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.switch input:focus-visible + .slider {
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+/* small: 34x19 → content 34x17, knob 11 (11 + 3 + 3 = 17) */
+.switch-sm {
+  width: 34px;
+  height: 19px;
+}
+
+.switch-sm .slider::before {
+  width: 11px;
+}
+
+.switch-sm input:checked + .slider::before {
+  transform: translateX(17px);
+}
+
+/* ── Segmented control (two modes) ── */
+.seg {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  background: var(--chip-bg);
+  border: 1px solid var(--stroke);
+  border-radius: 11px;
+  padding: 4px;
+}
+
+.seg-btn {
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 7px 4px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.22s var(--ease-out);
+  text-align: center;
+}
+
+.seg-btn:hover {
+  color: var(--text-strong);
+}
+
+/* Locked by «همیشه فعال» (خاموش is impossible while the master switch is on):
+   it must read as unavailable, not merely unselected. */
+.seg-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  filter: saturate(0.3);
+}
+
+.seg-btn:disabled:hover {
+  color: var(--muted);
+}
+
+.seg-btn.selected,
+.chip.selected {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--accent-border);
+}
+
+.seg-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+/* ── Chips (font & animation grids) ── */
+.anim-grid,
+.font-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.chip {
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 7px 6px;
+  border-radius: 9px;
+  border: 1px solid var(--stroke);
+  background: var(--chip-bg);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.22s var(--ease-out);
+  text-align: center;
+}
+
+.chip:hover {
+  border-color: var(--accent-border);
+  color: var(--accent);
+  transform: translateY(-1px);
+}
+
+html[data-theme="light"] .seg-btn.selected,
+html[data-theme="light"] .chip.selected {
+  color: #075e56;
+  font-weight: 700;
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+/* ── Font mini toggles ── */
+.mini-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--stroke);
+}
+
+.mini-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mini-label {
+  font-size: 11px;
+  color: var(--text);
+}
+
+/* ── Notice ── */
+.notice {
+  background: var(--notice-bg);
+  border: 1px solid var(--notice-border);
+  color: var(--notice-text);
+  font-size: 11px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.hidden {
+  display: none;
+}
+
+/* ── Shortcut recorder ── */
+.shortcut-box {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--stroke);
+  background: var(--chip-bg);
+  color: var(--text);
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.shortcut-box:hover {
+  border-color: var(--accent-border);
+}
+
+.shortcut-box.recording {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(45, 212, 191, 0); }
+  50% { box-shadow: 0 0 0 4px rgba(45, 212, 191, 0.18); }
+}
+
+.shortcut-hint {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.shortcut-kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 7px;
+  padding: 3px 9px;
+}
+
+.reset-btn {
+  font-family: inherit;
+  font-size: 10px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--stroke);
+  border-radius: 7px;
+  padding: 3px 8px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.reset-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+
+/* ── Entrance choreography (Meta-like staggered reveal) ──
+   Delays are positional (nth-of-type), so reordering the cards in HTML
+   keeps the cascade intact. */
+.header,
+.card {
+  animation: cardIn 0.4s var(--ease-out) both;
+}
+
+.card:nth-of-type(1) { animation-delay: 0.05s; }
+.card:nth-of-type(2) { animation-delay: 0.09s; }
+.card:nth-of-type(3) { animation-delay: 0.13s; }
+.card:nth-of-type(4) { animation-delay: 0.17s; }
+.card:nth-of-type(5) { animation-delay: 0.21s; }
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ── Reduced motion: kill ambient animation ── */
+@media (prefers-reduced-motion: reduce) {
+  .aurora,
+  .shortcut-box.recording {
+    animation: none;
+  }
+  .popup-shell,
+  .header,
+  .card {
+    animation: none;
+  }
+}
+
+/* ── «همیشه فعال» master switch: dim the cards it overrides ── */
+.always-dimmable {
+  transition: opacity 0.25s ease, filter 0.25s ease;
+}
+
+.always-dimmable.dimmed {
+  opacity: 0.55;
+  filter: saturate(0.75);
+}
+
+.always-dimmable.dimmed .seg-btn,
+.always-dimmable.dimmed .switch {
+  cursor: not-allowed;
+}
