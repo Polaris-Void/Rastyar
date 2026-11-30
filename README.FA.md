@@ -138,7 +138,7 @@ Rastyar/
 │   ├── fonts/                # ۱۰ خانواده × Regular/Bold .woff2 + LICENSES.txt
 │   └── icons/                # icon16 / icon48 / icon128
 ├── README.md                 # مستندات انگلیسی
-├── README-FA.md              # مستندات فارسی (همین فایل)
+├── README.FA.md              # مستندات فارسی (همین فایل)
 └── LICENSE                   # Apache 2.0
 ```
 
@@ -180,12 +180,3 @@ Rastyar/
 
 **چطور همه‌چیز را برگردانم؟**
 سوییچ سایت را خاموش کنید (یا میانبر را بزنید) — همهٔ classها فوراً حذف می‌شوند. حذف افزونه هر صفحه را کاملاً به حالت اول برمی‌گرداند؛ چیزی در خود سایت‌ها نوشته نمی‌شود.
-
-## لایسنس
-
-- کد: **Apache 2.0** — فایل [LICENSE](LICENSE).
-- فونت‌های باندل‌شده: **SIL OFL 1.1** — فایل `Rastyar/fonts/LICENSES.txt`.
-
-## سازنده
-
-**Polaris-Void** — https://github.com/Polaris-Void

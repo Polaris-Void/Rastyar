@@ -138,7 +138,7 @@ Rastyar/
 │   ├── fonts/                # 10 families × Regular/Bold .woff2 + LICENSES.txt
 │   └── icons/                # icon16 / icon48 / icon128
 ├── README.md                 # English docs (this file)
-├── README-FA.md              # Persian docs
+├── README.FA.md              # Persian docs
 └── LICENSE                   # Apache 2.0
 ```
 
@@ -180,12 +180,3 @@ They are stored in `chrome.storage.sync`, so they follow your signed-in browser 
 
 **How do I undo everything?**
 Toggle the site off (or press the shortcut) — all classes are removed immediately. Removing the extension restores every page completely; nothing is written into the sites themselves.
-
-## License
-
-- Code: **Apache 2.0** — see [LICENSE](LICENSE).
-- Bundled fonts: **SIL OFL 1.1** — see `Rastyar/fonts/LICENSES.txt`.
-
-## Author
-
-**Polaris-Void** — https://github.com/Polaris-Void
