@@ -4,15 +4,14 @@
 
 **A companion for right-to-left text on the web.**
 
-Persian paragraphs flow RTL — paragraph by paragraph, on any website — while English text, deliberate alignment, centered layouts and code stay exactly as the designer drew them.
+Persian paragraphs become right-aligned — paragraph by paragraph, on any website — while English text, deliberate alignment, centered layouts and code stay exactly as the designer drew them. Mixed Persian/Latin sentences read in the correct order through the first-strong rule, without the writing direction of a single element — and therefore the position of a single box — ever changing; the same intelligence runs inside iframes, Shadow DOM and even the print layout.
 
 [![Chrome MV3](https://img.shields.io/badge/Chrome-MV3-2dd4bf?logo=googlechrome&logoColor=white)](https://github.com/Polaris-Void/Rastyar)
-[![Version](https://img.shields.io/badge/version-1.4.1-d4a553)](https://github.com/Polaris-Void/Rastyar/releases)
 [![Telemetry](https://img.shields.io/badge/telemetry-none-0b7d72)](https://github.com/Polaris-Void/Rastyar)
-[![Fonts](https://img.shields.io/badge/fonts-10%20%C2%B7%20OFL%201.1-8a6320)](https://github.com/Polaris-Void/Rastyar/blob/main/Rastyar/fonts/LICENSES.txt)
+[![Fonts](https://img.shields.io/badge/fonts-15%20%C2%B7%20OFL%201.1-8a6320)](https://github.com/Polaris-Void/Rastyar/blob/main/Rastyar/fonts/LICENSES.txt)
 [![License](https://img.shields.io/badge/license-Apache%202.0-3a4964)](https://github.com/Polaris-Void/Rastyar/blob/main/LICENSE)
 
-[فارسی](README.FA.md) · **English** · [Releases](https://github.com/Polaris-Void/Rastyar/releases) · [Report an issue](https://github.com/Polaris-Void/Rastyar/issues)
+[فارسی](README.FA.md) · **English** · [Report an issue](https://github.com/Polaris-Void/Rastyar/issues)
 
 </div>
 
@@ -34,21 +33,26 @@ Rastyar reads each text block, detects its script, and only corrects what is act
 
 ## What makes it different
 
-- **Persian wins by presence.** A block that contains even one Persian/Arabic letter flows RTL, so mixed Persian + English paragraphs (product names, brand codes, quoted English) read correctly. English-only blocks are judged by their Latin letters and are never re-aligned.
-- **English alignment is sacred.** The engine never overrides the `text-align` of English text. On RTL pages it only repairs the *base direction* of a Latin block — and pins the site's resolved side first, so deliberately right-aligned English stays exactly where the designer put it.
-- **Centered Persian stays centered.** `center` and `justify` are design choices, not mistakes; only the direction is corrected.
-- **Two independent axes, two levels each.** Smart RTL and the Persian font each have a global switch *and* a per-site exception, and they never leak into each other.
+- **The word-processor model, for real.** In a word processor, *writing direction* and *alignment* are two independent paragraph attributes. Rastyar implements exactly that separation: the only property the engine ever writes is `text-align` — the word processor's "right-align" button, applied to Persian paragraphs the site left-aligned. `direction` is never written, on any element, in any circumstance; direction belongs to the page, and flipping it is what throws chat bubbles, table columns and flex rows around.
+- **Correct reading order without touching direction.** So that "من از PS4 استفاده می‌کنم." reads in the right word order, every marked paragraph carries `unicode-bidi: plaintext`: the browser derives each paragraph's reading direction from its own first strong letter — the same rule as `dir="auto"` — while the block's own direction and the layout around it stay untouched.
+- **English alignment is sacred.** English paragraphs never receive a class; a lone Persian word never disturbs an English sentence.
+- **Centered Persian stays centered.** `center` and `justify` are design decisions, not mistakes. A justified paragraph keeps its justification; only its final line hangs from the right edge, exactly like an RTL paragraph in a word processor.
+- **Layout-safe, guaranteed.** Flex/grid/table containers, inline-level boxes and blocks that carry block children are never marked; table cells become right-aligned but the column order stays the site's own; your chat bubble stays exactly where the site put it.
+- **Two independent axes, each on two levels.** Smart right-alignment and the Persian font each carry one global switch *and* one per-site exception, and never affect each other.
 
 ## Features
 
 - **Paragraph-level bidi engine** — every block is judged by its own text: strong letters vote, digits/punctuation/emoji stay neutral, and a block with no letters is left exactly as the site drew it.
 - **Multi-level switches** — a global switch per feature plus a real per-site on/off switch. A per-site exception survives global toggles; a small ↺ returns the site to the global setting.
-- **Inherent smart behaviour** — no "auto mode" tab to configure: the detector is always on, and only Persian content is ever re-flowed.
+- **Inherent smart behaviour** — no "auto mode" tab to configure: the detector is always on, and only Persian content is ever re-aligned.
 - **Per-site memory** — your explicit on/off choices for each domain are remembered forever and synced through `chrome.storage.sync`.
-- **10 bundled Persian fonts** — fully offline `woff2` (Regular + Bold), Vazirmatn by default, with icon-font and code-block protection. Every font chip in the popup is rendered in its own typeface, so the picker is a live preview.
-- **Design-safe** — keeps deliberate `center`/`justify`, never re-flows flex/grid/table containers, skips code editors, navigation landmarks, buttons and `[data-rastyar-ignore]` subtrees.
+- **15 bundled Persian fonts** — fully offline `woff2` (Regular + Bold), Vazirmatn by default, with icon-font and code-block protection. Every font chip in the popup is rendered in its own typeface, so the picker is a live preview — and placeholders (`::placeholder`) get the font too.
+- **Design-safe** — keeps deliberate `center`/`justify`, never writes `direction` on any element, never marks flex/grid/table containers or inline boxes, skips code blocks and code editors, and honours `[data-rastyar-ignore]` subtrees.
 - **SPA-ready** — `MutationObserver` + `requestAnimationFrame` batching with a per-frame budget; hidden tabs/modals are fixed in the frame they become visible (`IntersectionObserver`).
+- **Every layer of the page** — the engine runs inside every iframe (`about:blank` and `srcdoc` included) and inside open Shadow DOM trees, each with its own observer and injected direction stylesheet.
+- **Print-aware** — `beforeprint` re-judges the document once, including content hidden on screen, so a printed selection stays right-aligned exactly like the page.
 - **Rebindable keyboard shortcut** — default `Alt + R`, record any combination in the popup, with an on-page toast. It toggles only the current page, temporarily.
+- **Live field alignment** — the moment you type the first Persian letter into a chat box, the text hangs from the right edge; clear it or switch to English and the field returns to the site's own alignment.
 - **5 transition animations** — Calm (fade), Clarity (blur), Wave, Glitch, Slide — or none. Only user-triggered toggles animate; the first paint is silent.
 - **Glass-style Persian popup** — 356×600, dark / light / auto themes, compact enough that every control fits without scrolling, plus a live `ON` / `ف` badge on the toolbar icon.
 - **Private by design** — no analytics, no telemetry, no remote code, no network requests. Fonts load from the extension package itself.
@@ -57,7 +61,7 @@ Rastyar reads each text block, detects its script, and only corrects what is act
 
 ### Option A — release package (recommended)
 
-1. Download **`Rastyar.zip`** from the [latest release](https://github.com/Polaris-Void/Rastyar/releases/latest) and extract it.
+1. Download **`Rastyar.zip`** from the repository and extract it.
 2. Open `chrome://extensions` and enable **Developer mode**.
 3. Click **Load unpacked** and select the inner **`Rastyar`** folder — the one that contains `manifest.json`.
 
@@ -92,8 +96,8 @@ The rest of the popup:
 
 | Control | What it does |
 | :--- | :--- |
-| **فونت وب‌سایت‌ها** | One of 10 Persian fonts or «بدون تغییر» (no change); each chip previews its own typeface. Toggles protect icon fonts and code blocks. |
-| **انیمیشن تغییر جهت** | Calm / Clarity / Wave / Glitch / Slide / none — the motion used when blocks are re-flowed. |
+| **فونت وب‌سایت‌ها** | One of 15 Persian fonts or «بدون تغییر» (no change); each chip previews its own typeface. Toggles protect icon fonts and code blocks. |
+| **Alignment animation** | Calm / Clarity / Wave / Glitch / Slide / none — the motion used when blocks become right-aligned. |
 | **میانبر کیبورد صفحه** | Click the box and press a new combination (`Escape` cancels); «بازنشانی» returns to `Alt + R`. |
 | Theme button (header) | Cycles dark → light → auto; default is dark. |
 
@@ -101,17 +105,18 @@ The rest of the popup:
 
 ## How it works
 
-1. **Boot before first paint.** The content script runs at `document_start`, waits for `<body>`, reads the settings, injects the selected font and applies the corrected layout — no flash of wrong direction.
-2. **Detection.** Only strong letters vote. A block containing any Arabic-script letter is RTL (mixed text included); a block with only Latin letters is LTR; a block with no letters at all is left alone. Digits, punctuation, emoji and Arabic diacritics never vote.
-3. **Two-phase apply.** All reads (`getComputedStyle`) happen before the first write, then classes are applied in one pass — the browser recalculates styles once, not per block.
-4. **Safety rules.**
-   - `pre`, `code`, `kbd`, `samp`, `var`, editors (`.CodeMirror`, `.monaco-editor`, `.ace_editor`), SVG, media, buttons, selects and `nav` landmarks are skipped.
-   - ARIA regions `navigation`, `menubar`, `menu`, `toolbar`, `statusbar` are skipped.
-   - Flex/grid/table layout containers are never re-flowed — direction would reorder their items.
-   - Deliberate `center` / `justify` is preserved; only direction and start-alignment are corrected.
-   - English blocks keep their `text-align`; when a direction flip would move a `start`/`end`-aligned block, its resolved side is pinned first.
-5. **Live updates.** A `MutationObserver` batches DOM changes into animation frames with a budget of 600 re-judged blocks per frame, so huge SPA re-renders never block painting. Content hidden in tabs/modals is parked on an `IntersectionObserver` and fixed the moment it becomes visible.
-6. **Multi-level state.** Each feature resolves independently: explicit per-site value, else the global switch, else off. The content script listens to `chrome.storage.onChanged`, so a change made in the popup applies to every open tab immediately.
+1. **Boot before first paint.** The content script runs at `document_start`, waits for `<body>`, reads the settings, injects the selected font and applies the corrected alignment — no flash.
+2. **Detection.** Only strong letters vote. A Persian-first paragraph is RTL; an English-first paragraph is only treated as Persian when its Persian letters actually outnumber the Latin ones (a Persian sentence that merely opens with a Latin brand name); a block with no strong letter (digits and punctuation only) is never touched. Digits, emoji, diacritics and Arabic-script punctuation never vote.
+3. **Two-phase apply.** All reads (`getComputedStyle`) happen before the first write, then classes are applied in one pass — the browser recalculates styles once, not per block. A block that already carries a verdict is stripped before it is re-judged, so the engine always reads the site's own alignment, never the one it painted earlier.
+4. **Safety rules — four gates every block must pass.**
+   - **Owns text:** the block must own visible text — leaf blocks by their full text, containers only by the text they hold directly (nested blocks speak for themselves), fields by their value or placeholder.
+   - **Is Persian:** first strong letter Persian, or Persian letters outnumber Latin.
+   - **Is a paragraph, not a layout:** anything that orders its children (flex, grid, table, `display:contents`) and inline-level boxes are never marked — the text inside is reached through their descendants. `pre`/`code`/`kbd`/`samp`, code editors and `[data-rastyar-ignore]` subtrees are always skipped.
+   - **Is a pure paragraph:** every element child must be inline-level, so the alignment can only ever reach the block's own lines and can never leak into a nested block; a container with block children is simply not marked — its children are judged on their own.
+5. **Three classes, two properties.** `rastyar-block` (`unicode-bidi: plaintext` — per-paragraph reading order from the first strong letter, the `dir="auto"` rule, without writing `direction`), `rastyar-align` (`text-align: right`, only when the site itself left-aligned the Persian paragraph) and `rastyar-last` (`text-align-last: right` for justified paragraphs). Nothing else — no `direction`, no other `unicode-bidi`, no layout property whatsoever.
+6. **Live updates.** A `MutationObserver` batches DOM changes with a 600-block-per-frame budget so huge SPA re-renders never block painting. Content hidden in tabs/modals is parked on an `IntersectionObserver` and fixed the moment it becomes visible. Text fields (`input`/`textarea`), whose value changes fire no mutations, are re-judged live through a lightweight listener as you type.
+7. **Multi-level state.** Each feature resolves independently: explicit per-site value, else the global switch, else off. The content script listens to `chrome.storage.onChanged`, so a change made in the popup applies to every open tab — and every iframe — immediately, with no reload.
+8. **Deep layers.** Every open shadow root discovered by the walker gets its own `MutationObserver` and a copy of the engine stylesheet (content-script CSS cannot cross shadow boundaries). `beforeprint` forces one final pass over the whole document so the print layout matches the screen.
 
 ### Opt out any element
 
@@ -121,7 +126,7 @@ The rest of the popup:
 </div>
 ```
 
-Applied classes (for custom CSS): `rastyar-block`, `rastyar-rtl`, `rastyar-ltr`, `rastyar-align`, `rastyar-align-right`, `rastyar-align-left`.
+Applied classes (for custom CSS): `rastyar-block`, `rastyar-align`, `rastyar-last`.
 
 ## Bundled fonts
 
@@ -134,8 +139,11 @@ All fonts are bundled locally as `woff2` (weights 400/700) and served from the e
 | Sahel | ساحل | Estedad | استعداد |
 | Samim | صمیم | Mikhak | میخک |
 | Shabnam | شبنم | Tanha | تنها |
+| Noto Nastaliq Urdu | نستعلیق | Noto Naskh Arabic | نوتو نسخ |
+| IBM Plex Sans Arabic | پلکس | Markazi Text | مرکزی |
+| Amiri | امیری | | |
 
-Licenses: **SIL OFL 1.1** — see `Rastyar/fonts/LICENSES.txt`. Icon fonts (Material Icons, Font Awesome-style classes, …) and code blocks keep their own font by default.
+Licenses: **SIL OFL 1.1** — see `Rastyar/fonts/LICENSES.txt`. “Nastaliq” is the classic Persian calligraphic hand; because its strokes reach far above and below the em box, selecting it automatically gives prose an airier line height so the letters stay whole. Icon fonts (Material Icons, Font Awesome-style classes, …) and code blocks keep their own font by default.
 
 ## Project structure
 
@@ -145,8 +153,8 @@ Rastyar/
 │   ├── manifest.json         # MV3 (storage, activeTab, scripting)
 │   ├── background.js         # Service worker — badge + storage migration
 │   ├── content/
-│   │   ├── content.js        # Bidi engine, observers, shortcut
-│   │   └── content.css       # Direction classes, 5 animations, toast
+│   │   ├── content.js        # Alignment engine, observers, shortcut
+│   │   └── content.css       # Alignment classes, 5 animations, toast
 │   ├── popup/
 │   │   ├── popup.html        # Glass-style Persian UI (switch matrix)
 │   │   ├── popup.css         # Themes + per-font chip previews
@@ -155,7 +163,7 @@ Rastyar/
 │   ├── shared/
 │   │   ├── fonts.js          # Shared font catalog
 │   │   └── settings.js       # Shared settings model (global + per-site)
-│   ├── fonts/                # 10 families × Regular/Bold .woff2 + LICENSES.txt
+│   ├── fonts/                # 15 families × Regular/Bold .woff2 + LICENSES.txt
 │   └── icons/                # icon16 / icon48 / icon128
 ├── README.md                 # English docs (this file)
 ├── README.FA.md              # Persian docs
@@ -187,7 +195,7 @@ No. It only adds/removes CSS classes and one local `<style>` element for the fon
 Browser-internal pages (`chrome://`, the Web Store, other extensions' pages) are off-limits for all extensions.
 
 **Will it break English pages or code?**
-No. English blocks are never re-aligned; on RTL pages only their base direction is repaired, with the site's resolved side pinned. Code blocks and editors are skipped, and the font override protects them by default.
+No. English blocks never receive a class and keep their alignment. Code blocks and code editors are skipped, and the font override protects them by default. Flex/grid/table containers and table column order never change, because the engine never writes `direction` on any element.
 
 **What happens to my per-site choices when I turn a global switch off?**
 Sites you explicitly turned on stay on. Sites that were simply following the global switch turn off. The ↺ button returns a site to the global setting.
