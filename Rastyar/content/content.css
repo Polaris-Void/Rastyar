@@ -1,0 +1,191 @@
+/* Rastyar — pure-alignment engine styles & transition animations */
+
+/* A marked paragraph reads in its own first-strong direction (the same
+   rule as dir="auto") — but ONLY where the site did not already give it
+   an RTL direction: .rastyar-plain is applied exclusively to paragraphs
+   stranded in LTR context, where re-deriving the reading order is the
+   fix. On a page that already flows RTL the paragraph keeps the site's
+   own direction — a line that merely opens with a Latin name ("IDM
+   Backup Manager تهیه پشتیبان…") keeps the site's RTL run order, so
+   its leading icon stays exactly where the site drew it. The direction
+   PROPERTY is never written, so not a single box on the page can move. */
+.rastyar-block.rastyar-plain {
+  unicode-bidi: plaintext !important;
+}
+
+/* The word processor's right-align button — applied only to paragraphs
+   the site itself left-aligned. Centered, justified and already-right
+   paragraphs never receive this class, so deliberate design is kept
+   exactly as drawn. */
+.rastyar-block.rastyar-align {
+  text-align: right !important;
+}
+
+/* A justified Persian paragraph keeps its justification; only its final
+   line is re-anchored to the right edge, the way an RTL paragraph behaves
+   in a word processor. */
+.rastyar-block.rastyar-last {
+  text-align-last: right !important;
+}
+
+/* Printing (Ctrl+P / selection print): the applied layout must survive the
+   print dialog. Page print stylesheets frequently reset text-align and
+   unicode-bidi, so every verdict is re-asserted inside @media print with
+   the same importance — a printed page reads exactly like the corrected
+   screen page, never snapping back to left-aligned. */
+@media print {
+  .rastyar-block.rastyar-plain {
+    unicode-bidi: plaintext !important;
+  }
+
+  .rastyar-block.rastyar-align {
+    text-align: right !important;
+  }
+
+  .rastyar-block.rastyar-last {
+    text-align-last: right !important;
+  }
+}
+
+/* 1. آرامش (Fade) */
+@keyframes rastyarFade {
+  0% {
+    opacity: 0.15;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.rastyar-anim-fade {
+  animation: rastyarFade 0.38s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+/* 2. تکان (Glitch) */
+@keyframes rastyarGlitch {
+  0% {
+    opacity: 0.65;
+    transform: translate(0, 0) skewX(0deg);
+    text-shadow: 2px 0 #ef4444, -2px 0 #06b6d4;
+  }
+  20% {
+    transform: translate(-3px, 1px) skewX(-4deg);
+    text-shadow: -3px 0 #ef4444, 3px 0 #06b6d4;
+  }
+  40% {
+    transform: translate(3px, -1px) skewX(3deg);
+    text-shadow: 2px 0 #06b6d4, -2px 0 #ef4444;
+  }
+  60% {
+    opacity: 0.9;
+    transform: translate(-2px, 0) skewX(-2deg);
+    text-shadow: -1px 0 #ef4444, 1px 0 #06b6d4;
+  }
+  80% {
+    transform: translate(1px, 0) skewX(1deg);
+    text-shadow: 1px 0 #06b6d4, -1px 0 #ef4444;
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) skewX(0deg);
+    text-shadow: none;
+  }
+}
+
+.rastyar-anim-glitch {
+  animation: rastyarGlitch 0.42s steps(2, end) both !important;
+}
+
+/* 3. شفافیت (Blur Pulse — default) */
+@keyframes rastyarBlur {
+  0% {
+    opacity: 0.35;
+    filter: blur(5px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+.rastyar-anim-blur {
+  animation: rastyarBlur 0.4s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+/* 4. موج (Wave / Soft Lift) */
+@keyframes rastyarWave {
+  0% {
+    opacity: 0.3;
+    transform: translateY(5px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.rastyar-anim-wave {
+  animation: rastyarWave 0.38s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+/* 5. لغزش (Slide): blocks settle in from the right edge, echoing the
+   re-anchoring. */
+@keyframes rastyarSlide {
+  0% {
+    opacity: 0.25;
+    transform: translateX(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.rastyar-anim-slide {
+  animation: rastyarSlide 0.4s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+/* Rastyar Toast Notification */
+#rastyar-toast {
+  position: fixed !important;
+  bottom: 20px !important;
+  right: 20px !important;
+  z-index: 2147483647 !important;
+  direction: rtl !important;
+  font-family: Vazirmatn, Tahoma, "Segoe UI", system-ui, -apple-system, sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.5 !important;
+  color: #0f172a !important;
+  background: rgba(255, 255, 255, 0.78) !important;
+  backdrop-filter: blur(14px) saturate(1.7) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.7) !important;
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  border-radius: 14px !important;
+  padding: 10px 16px !important;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.06) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  opacity: 0 !important;
+  transform: translateY(8px) !important;
+  transition: opacity 0.22s ease, transform 0.22s ease !important;
+  pointer-events: none !important;
+}
+
+#rastyar-toast.rastyar-toast-visible {
+  opacity: 1 !important;
+  transform: translateY(0) !important;
+}
+
+#rastyar-toast .rastyar-toast-dot {
+  width: 8px !important;
+  height: 8px !important;
+  border-radius: 9999px !important;
+  background: #0d9488 !important;
+  flex-shrink: 0 !important;
+}
+
+#rastyar-toast.rastyar-toast-off .rastyar-toast-dot {
+  background: #94a3b8 !important;
+}

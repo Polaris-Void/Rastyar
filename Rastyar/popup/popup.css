@@ -1,0 +1,926 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   راستیار — popup stylesheet
+   Chunky rounded panels on ink outlines with hard offset shadows, fused
+   with frosted translucent glass and ambient colour — playful, tactile,
+   precise. Two themes (dark default, light) + system-follow mode.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ───────────────────────────── Fonts ───────────────────────────── */
+
+@font-face { font-family: "Vazirmatn"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/Vazirmatn-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Vazirmatn"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/Vazirmatn-Bold.woff2") format("woff2"); }
+@font-face { font-family: "Vazirmatn"; font-style: normal; font-weight: 900; font-display: swap; src: url("../fonts/Vazirmatn-Black.woff2") format("woff2"); }
+
+@font-face { font-family: "Vazir";    font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/Vazir-Regular.woff2")    format("woff2"); }
+@font-face { font-family: "Vazir";    font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/Vazir-Bold.woff2")       format("woff2"); }
+@font-face { font-family: "Sahel";    font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/Sahel-Regular.woff2")    format("woff2"); }
+@font-face { font-family: "Sahel";    font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/Sahel-Bold.woff2")       format("woff2"); }
+@font-face { font-family: "Samim";    font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/Samim-Regular.woff2")    format("woff2"); }
+@font-face { font-family: "Samim";    font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/Samim-Bold.woff2")       format("woff2"); }
+@font-face { font-family: "Shabnam";  font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/Shabnam-Regular.woff2")  format("woff2"); }
+@font-face { font-family: "Shabnam";  font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/Shabnam-Bold.woff2")     format("woff2"); }
+@font-face { font-family: "Tanha";    font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/Tanha-Regular.woff2")    format("woff2"); }
+@font-face { font-family: "Tanha";    font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/Tanha-Bold.woff2")       format("woff2"); }
+@font-face { font-family: "Gandom";   font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/Gandom-Regular.woff2")   format("woff2"); }
+@font-face { font-family: "Gandom";   font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/Gandom-Bold.woff2")      format("woff2"); }
+@font-face { font-family: "Parastoo"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/Parastoo-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Parastoo"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/Parastoo-Bold.woff2")    format("woff2"); }
+@font-face { font-family: "Estedad";  font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/Estedad-Regular.woff2")  format("woff2"); }
+@font-face { font-family: "Estedad";  font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/Estedad-Bold.woff2")     format("woff2"); }
+@font-face { font-family: "Mikhak";   font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/Mikhak-Regular.woff2")   format("woff2"); }
+@font-face { font-family: "Mikhak";   font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/Mikhak-Bold.woff2")      format("woff2"); }
+
+@font-face { font-family: "Noto Nastaliq Urdu";    font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/NotoNastaliqUrdu.woff2")    format("woff2"); }
+@font-face { font-family: "Noto Nastaliq Urdu";    font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/NotoNastaliqUrdu.woff2")    format("woff2"); }
+@font-face { font-family: "IBM Plex Sans Arabic";  font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/IBMPlexSansArabic-Regular.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans Arabic";  font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/IBMPlexSansArabic-Bold.woff2")    format("woff2"); }
+@font-face { font-family: "Noto Naskh Arabic";     font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/NotoNaskhArabic-Regular.woff2")   format("woff2"); }
+@font-face { font-family: "Noto Naskh Arabic";     font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/NotoNaskhArabic-Regular.woff2")   format("woff2"); }
+@font-face { font-family: "Markazi Text";          font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/MarkaziText-Regular.woff2")       format("woff2"); }
+@font-face { font-family: "Markazi Text";          font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/MarkaziText-Regular.woff2")       format("woff2"); }
+@font-face { font-family: "Amiri";                 font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/Amiri-Regular.woff2")             format("woff2"); }
+@font-face { font-family: "Amiri";                 font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/Amiri-Bold.woff2")              format("woff2"); }
+
+/* ───────────────────────────── Tokens ───────────────────────────── */
+
+:root,
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #232329;
+  --bg-deep: #1c1c22;
+  --ink: #101016;
+  --ink-soft: #17171f;
+  --text: #f3f3f6;
+  --text-dim: #a6a6b4;
+
+  --surface: rgba(66, 66, 78, 0.5);
+  --surface-2: rgba(48, 48, 58, 0.72);
+  --surface-solid: #3a3a45;
+  --rim: rgba(255, 255, 255, 0.14);
+  --header-glass: rgba(35, 35, 41, 0.62);
+
+  --primary: #ff2a5f;
+  --primary-strong: #e01049;
+  --primary-contrast: #ffffff;
+  --secondary: #00e5ff;
+  --tertiary: #ffeb00;
+  --tertiary-contrast: #17171f;
+  --danger: #ff5d5d;
+  --hover-tint: rgba(255, 42, 95, 0.09);
+
+  --switch-off: #2b2b34;
+  --dash: rgba(16, 16, 22, 0.52);
+  --doodle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='230' height='230' viewBox='0 0 230 230'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.045' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(22 24) rotate(-6)'%3E%3Cpath d='M0 0h42M0 8h30M0 16h36M0 24h18'/%3E%3C/g%3E%3Cg transform='translate(146 34) rotate(8)'%3E%3Cpath d='M26 0H2m8-8L2 0l8 8'/%3E%3C/g%3E%3Cg transform='translate(178 112) rotate(-10)'%3E%3Cpath d='M10 0L2 8l8 8M22 0l-8 8 8 8'/%3E%3C/g%3E%3Cg transform='translate(52 126) rotate(12)'%3E%3Cpath d='M0 0c0-6 10-6 10 0 0 5-6 5-6 10'/%3E%3C/g%3E%3Cg transform='translate(132 182) rotate(-8)'%3E%3Cpath d='M0 6c0-4 3-7 7-7M12 6c0-4 3-7 7-7'/%3E%3C/g%3E%3Cg transform='translate(24 190) rotate(5)'%3E%3Cpath d='M0 4h22m-7-6 7 6-7 6M26 14H6m7-6-7 6 7 6'/%3E%3C/g%3E%3Cg transform='translate(186 190) rotate(-14)'%3E%3Crect x='4' y='4' width='15' height='10' rx='2'/%3E%3Cpath d='M8 18l3-4 3 4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #efeee8;
+  --bg-deep: #e6e4dc;
+  --ink: #16161d;
+  --ink-soft: #1e1e26;
+  --text: #1d1d25;
+  --text-dim: #66666f;
+
+  --surface: rgba(255, 255, 255, 0.66);
+  --surface-2: rgba(255, 255, 255, 0.86);
+  --surface-solid: #ffffff;
+  --rim: rgba(255, 255, 255, 0.85);
+  --header-glass: rgba(239, 238, 232, 0.66);
+
+  --primary: #ff2a5f;
+  --primary-strong: #d91a4e;
+  --primary-contrast: #ffffff;
+  --secondary: #00b8d4;
+  --tertiary: #ffeb00;
+  --tertiary-contrast: #17171f;
+  --danger: #e03131;
+  --hover-tint: rgba(255, 42, 95, 0.07);
+
+  --switch-off: #dcdad2;
+  --dash: rgba(22, 22, 29, 0.42);
+  --doodle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='230' height='230' viewBox='0 0 230 230'%3E%3Cg fill='none' stroke='%2316161d' stroke-opacity='0.05' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(22 24) rotate(-6)'%3E%3Cpath d='M0 0h42M0 8h30M0 16h36M0 24h18'/%3E%3C/g%3E%3Cg transform='translate(146 34) rotate(8)'%3E%3Cpath d='M26 0H2m8-8L2 0l8 8'/%3E%3C/g%3E%3Cg transform='translate(178 112) rotate(-10)'%3E%3Cpath d='M10 0L2 8l8 8M22 0l-8 8 8 8'/%3E%3C/g%3E%3Cg transform='translate(52 126) rotate(12)'%3E%3Cpath d='M0 0c0-6 10-6 10 0 0 5-6 5-6 10'/%3E%3C/g%3E%3Cg transform='translate(132 182) rotate(-8)'%3E%3Cpath d='M0 6c0-4 3-7 7-7M12 6c0-4 3-7 7-7'/%3E%3C/g%3E%3Cg transform='translate(24 190) rotate(5)'%3E%3Cpath d='M0 4h22m-7-6 7 6-7 6M26 14H6m7-6-7 6 7 6'/%3E%3C/g%3E%3Cg transform='translate(186 190) rotate(-14)'%3E%3Crect x='4' y='4' width='15' height='10' rx='2'/%3E%3Cpath d='M8 18l3-4 3 4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ───────────────────────────── Shell ───────────────────────────── */
+
+* {
+  box-sizing: border-box;
+}
+
+/* Nothing inside the popup is meant to be selected or dragged — every
+   surface behaves like a native control. */
+*,
+*::before,
+*::after {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  width: 400px;
+  overflow: hidden;
+  font-family: "Vazirmatn", Tahoma, "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  background-color: var(--bg);
+  background-image: var(--doodle);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.popup-shell {
+  position: relative;
+  width: 400px;
+  height: auto;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Ambient colour fields drifting behind the glass */
+.aurora {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(64px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.aurora.a1 {
+  width: 260px;
+  height: 260px;
+  top: -90px;
+  right: -70px;
+  background: radial-gradient(circle, rgba(255, 42, 95, 0.4), transparent 68%);
+  animation: driftA 16s ease-in-out infinite alternate;
+}
+
+.aurora.a2 {
+  width: 300px;
+  height: 300px;
+  bottom: -110px;
+  left: -90px;
+  background: radial-gradient(circle, rgba(0, 229, 255, 0.26), transparent 68%);
+  animation: driftB 20s ease-in-out infinite alternate;
+}
+
+.aurora.a3 {
+  width: 210px;
+  height: 210px;
+  top: 240px;
+  right: -120px;
+  background: radial-gradient(circle, rgba(255, 235, 0, 0.18), transparent 68%);
+  animation: driftA 24s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes driftA {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(-26px, 22px) scale(1.08); }
+}
+
+@keyframes driftB {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(30px, -24px) scale(1.06); }
+}
+
+/* Playful floating glyphs */
+.floaty {
+  position: absolute;
+  z-index: 0;
+  font-weight: 900;
+  color: var(--text);
+  opacity: 0.07;
+  pointer-events: none;
+  user-select: none;
+}
+
+.floaty.f1 { top: 78px; left: 26px; font-size: 26px; transform: rotate(-14deg); animation: bob 7s ease-in-out infinite alternate; }
+.floaty.f2 { top: 300px; right: 14px; font-size: 21px; transform: rotate(10deg); animation: bob 9s ease-in-out infinite alternate-reverse; }
+.floaty.f3 { bottom: 88px; left: 34px; font-size: 18px; transform: rotate(-8deg); animation: bob 8s ease-in-out infinite alternate; }
+
+@keyframes bob {
+  from { translate: 0 0; }
+  to   { translate: 0 -9px; }
+}
+
+/* ───────────────────────────── Scroller ───────────────────────────── */
+
+.popup-scroll {
+  position: relative;
+  z-index: 1;
+  max-height: 600px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink) transparent;
+}
+
+.popup-scroll::-webkit-scrollbar {
+  width: 9px;
+}
+
+.popup-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.popup-scroll::-webkit-scrollbar-thumb {
+  background: var(--ink);
+  border-radius: 99px;
+  border: 2.5px solid var(--bg);
+}
+
+.popup-inner {
+  padding: 0 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* ───────────────────────────── Header ───────────────────────────── */
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 -14px;
+  padding: 5px 18px 5px;
+  background: var(--header-glass);
+  -webkit-backdrop-filter: blur(16px) saturate(1.7);
+  backdrop-filter: blur(16px) saturate(1.7);
+  border-bottom: 3px solid var(--ink);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.04);
+  animation: headerIn 0.34s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+
+@keyframes headerIn {
+  from { opacity: 0; transform: translateY(-12px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+/* Dark-mode brand tile: ink glass with the light glyph and the accent bar */
+.logo-mark {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  border: 2.5px solid var(--ink);
+  background: linear-gradient(140deg, #2e2e38 0%, #17171e 100%);
+  box-shadow: 3px 3px 0 var(--ink), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.brand-text {
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1.25;
+  letter-spacing: -0.2px;
+}
+
+.subtitle {
+  margin: 1px 0 0;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--text-dim);
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 218px;
+  direction: ltr;
+  unicode-bidi: plaintext;
+  text-align: right;
+}
+
+/* Icon buttons — chunky squares */
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 11px;
+  border: 2px solid var(--ink);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: 2.5px 2.5px 0 var(--ink), inset 0 1px 0 var(--rim);
+  transition: transform 0.16s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.16s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.16s;
+}
+
+.icon-btn:hover {
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: 4px 4px 0 var(--ink), inset 0 1px 0 var(--rim);
+}
+
+.icon-btn:active {
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 1px 1px 0 var(--ink), inset 0 1px 0 var(--rim);
+}
+
+/* Theme icon shows the CURRENT mode (announced by aria-label too):
+   dark → moon, light → sun, auto → half-filled disc */
+.icon-btn .icon-sun,
+.icon-btn .icon-auto { display: none; }
+
+html[data-theme-mode="light"] .icon-btn .icon-moon { display: none; }
+html[data-theme-mode="light"] .icon-btn .icon-sun { display: block; }
+
+html[data-theme-mode="auto"] .icon-btn .icon-moon { display: none; }
+html[data-theme-mode="auto"] .icon-btn .icon-auto { display: block; }
+
+/* ───────────────────────────── Cards ───────────────────────────── */
+
+.card {
+  position: relative;
+  border-radius: 22px;
+  border: 2.5px solid var(--ink);
+  background: var(--surface);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: 4px 4px 0 var(--ink), inset 0 1px 0 var(--rim);
+  padding: 6px 10px 5px;
+  animation: cardIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+
+.card:nth-of-type(1) { animation-delay: 0.03s; }
+.card:nth-of-type(2) { animation-delay: 0.08s; }
+.card:nth-of-type(3) { animation-delay: 0.13s; }
+.card:nth-of-type(4) { animation-delay: 0.18s; }
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Kicker ribbon doubles as the matrix header: the title keeps its spot on
+   the right while the two column labels ride the very same grid the rows
+   use, so each label sits dead-centre over its own switch — one line
+   instead of two, and the whole card stays tight. */
+.card-kicker.matrix-head,
+.matrix-row {
+  display: grid;
+  grid-template-columns: 1fr 56px 56px;
+  align-items: center;
+  column-gap: 4px;
+  /* Physical paddings, RTL-aware by design: roomier on the label side
+     (right), snug against the switches on the left. */
+  padding-right: 12px;
+  padding-left: 7px;
+  /* The head carries the same transparent 2px border the rows draw, so
+     both grids line up to the pixel. */
+  border: 2px solid transparent;
+}
+
+.card-kicker.matrix-head {
+  margin: -1px 0 0;
+}
+
+.kicker-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.kicker-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: var(--primary);
+  box-shadow: 1.5px 1.5px 0 var(--ink);
+  transition: background-color 0.2s;
+}
+
+.kicker-text {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  color: var(--text-dim);
+}
+
+/* A per-site exception puts the flagship card in its customised mood */
+.card.has-override .kicker-dot {
+  background: var(--tertiary);
+}
+
+.card-label {
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.card-hint {
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+/* Tiny pill badge used in section heads */
+.head-pill {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--text-dim);
+  background: var(--surface-2);
+  border: 1.5px solid var(--ink);
+  border-radius: 99px;
+  padding: 2px 8px;
+  white-space: nowrap;
+  line-height: 1.5;
+}
+
+/* Unsupported-page notice */
+.notice {
+  border-radius: 16px;
+  border: 2.5px solid var(--ink);
+  background: var(--tertiary);
+  color: var(--tertiary-contrast);
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1.7;
+  padding: 9px 13px;
+  box-shadow: 3px 3px 0 var(--ink);
+  animation: cardIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+
+.hidden,
+.is-hidden {
+  display: none !important;
+}
+
+/* ───────────────────────────── Switch matrix ───────────────────────────── */
+
+.matrix {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.matrix-col {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--text-dim);
+  text-align: center;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+
+.matrix-row {
+  padding-top: 1px;
+  padding-bottom: 1px;
+  border-radius: 12px;
+  border: 2px dashed var(--dash);
+  transition: background-color 0.18s, border-color 0.18s;
+}
+
+.matrix-row:hover {
+  border-style: solid;
+  border-color: var(--primary);
+  background: linear-gradient(var(--hover-tint), var(--hover-tint)), var(--surface-2);
+}
+
+.matrix-row .switch {
+  justify-self: center;
+}
+
+/* Label cell: the label plus the (rarely shown) per-site reset live inline
+   in the flexible column — the reset pops in without ever nudging the
+   switches out of alignment. */
+.matrix-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.matrix-label .card-label {
+  flex: 0 1 auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.matrix-hint {
+  margin-top: 3px;
+  padding: 0 2px;
+  font-size: 10px;
+}
+
+/* ───────────────────────────── Switches ───────────────────────────── */
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 46px;
+  height: 25px;
+  flex-shrink: 0;
+}
+
+.switch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 3;
+}
+
+.switch .slider {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 99px;
+  border: 2px solid var(--ink);
+  background: var(--switch-off);
+  box-shadow: 2.5px 2.5px 0 var(--ink), inset 0 2px 3px rgba(0, 0, 0, 0.22);
+  transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* RTL-agnostic physical positions: the knob rests on the LEFT while off
+   and slides to the RIGHT when switched on (on = right, off = left). */
+.switch .knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid var(--ink);
+  box-shadow: 1px 1px 0 var(--ink);
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.switch input:checked ~ .slider {
+  background: var(--primary);
+  box-shadow: 2.5px 2.5px 0 var(--ink), inset 0 2px 3px rgba(0, 0, 0, 0.18);
+}
+
+/* On → the knob travels to the physical right edge of the track */
+.switch input:checked ~ .slider .knob {
+  transform: translateX(21px);
+}
+
+.switch input:disabled {
+  cursor: not-allowed;
+}
+
+.switch input:disabled ~ .slider {
+  opacity: 0.45;
+  box-shadow: 2.5px 2.5px 0 var(--ink);
+}
+
+.switch:has(input:focus-visible) .slider {
+  outline: 2px dashed var(--primary);
+  outline-offset: 3px;
+}
+
+.switch-sm {
+  width: 40px;
+  height: 22px;
+}
+
+.switch-sm .knob {
+  width: 14px;
+  height: 14px;
+  top: 2px;
+  left: 2px;
+}
+
+.switch-sm input:checked ~ .slider .knob {
+  transform: translateX(18px);
+}
+
+/* The tiny reset arrow beside a row label — shown only while this site
+   carries an explicit override. */
+.icon-reset {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: var(--tertiary);
+  color: var(--tertiary-contrast);
+  cursor: pointer;
+  box-shadow: 1.5px 1.5px 0 var(--ink);
+  transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.15s;
+}
+
+.icon-reset:hover {
+  transform: rotate(-160deg) scale(1.08);
+  box-shadow: 2.5px 2.5px 0 var(--ink);
+}
+
+.icon-reset-inline {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+}
+
+.icon-reset-inline:not(.is-hidden) {
+  animation: resetIn 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes resetIn {
+  from { transform: scale(0.4) rotate(-120deg); opacity: 0; }
+  to   { transform: none; opacity: 1; }
+}
+
+/* ───────────────────────────── Chips ───────────────────────────── */
+
+.font-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+.anim-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+
+.anim-grid .chip {
+  font-size: 10.5px;
+  padding: 0 2px;
+  height: 24px;
+  line-height: 19px;
+}
+
+.chip {
+  height: 24px;
+  padding: 0 5px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 19px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  border-radius: 11px;
+  border: 2px solid var(--ink);
+  background: var(--surface-2);
+  cursor: pointer;
+  box-shadow: 2px 2px 0 var(--ink), inset 0 1px 0 var(--rim);
+  transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.15s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.15s, color 0.15s;
+  animation: chipIn 0.34s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+
+@keyframes chipIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.chip:hover {
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: 3.5px 3.5px 0 var(--ink), inset 0 1px 0 var(--rim);
+}
+
+.chip:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--ink), inset 0 1px 0 var(--rim);
+}
+
+.chip.selected {
+  background: var(--primary);
+  color: var(--primary-contrast);
+  box-shadow: 3px 3px 0 var(--ink), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.chip:focus-visible {
+  outline: 2px dashed var(--primary);
+  outline-offset: 2px;
+}
+
+.chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Each font chip previews its own family */
+.chip[data-font="vazirmatn"] { font-family: "Vazirmatn", Tahoma, sans-serif; }
+.chip[data-font="vazir"]     { font-family: "Vazir", Tahoma, sans-serif; }
+.chip[data-font="sahel"]     { font-family: "Sahel", Tahoma, sans-serif; }
+.chip[data-font="samim"]     { font-family: "Samim", Tahoma, sans-serif; }
+.chip[data-font="shabnam"]   { font-family: "Shabnam", Tahoma, sans-serif; }
+.chip[data-font="tanha"]     { font-family: "Tanha", Tahoma, sans-serif; }
+.chip[data-font="gandom"]    { font-family: "Gandom", Tahoma, sans-serif; }
+.chip[data-font="parastoo"]  { font-family: "Parastoo", Tahoma, sans-serif; }
+.chip[data-font="estedad"]   { font-family: "Estedad", Tahoma, sans-serif; }
+.chip[data-font="mikhak"]    { font-family: "Mikhak", Tahoma, sans-serif; }
+.chip[data-font="plex"]      { font-family: "IBM Plex Sans Arabic", Tahoma, sans-serif; }
+.chip[data-font="notonaskh"] { font-family: "Noto Naskh Arabic", Tahoma, sans-serif; }
+.chip[data-font="markazi"]   { font-family: "Markazi Text", Tahoma, sans-serif; font-size: 13.5px; }
+.chip[data-font="amiri"]     { font-family: "Amiri", Tahoma, sans-serif; font-size: 13.5px; }
+
+/* Nastaliq draws far outside the em box — a touch less size and a line box
+   that matches the chip's inner height so the tall ascenders clear the rim */
+.chip[data-font="nastaliq"] {
+  font-family: "Noto Nastaliq Urdu", Tahoma, sans-serif;
+  font-size: 9.5px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+/* Font card dimmed while the font feature is off for this site */
+#font-card.is-off {
+  opacity: 0.55;
+}
+
+#font-card.is-off .chip:not(.selected) {
+  filter: saturate(0.55);
+}
+
+/* ───────────────────────────── Mini toggles ───────────────────────────── */
+
+.mini-toggles {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.mini-toggle {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 8px;
+  border-radius: 13px;
+  border: 2px dashed var(--dash);
+  transition: border-color 0.18s, background-color 0.18s;
+}
+
+.mini-toggle:hover {
+  border-style: solid;
+  border-color: var(--primary);
+  background: linear-gradient(var(--hover-tint), var(--hover-tint)), var(--surface-2);
+}
+
+.mini-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+
+/* ───────────────────────────── Shortcut ───────────────────────────── */
+
+/* Compact single-row card: label + live key side by side */
+.card-shortcut {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 9px;
+}
+
+.card-shortcut .shortcut-box {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+
+.shortcut-label {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.reset-side {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+}
+
+.shortcut-box {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 10px;
+  border-radius: 15px;
+  border: 2.5px solid var(--ink);
+  background: var(--surface-2);
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: 3px 3px 0 var(--ink), inset 0 1px 0 var(--rim);
+  transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.15s, border-color 0.18s;
+}
+
+.shortcut-box:hover {
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: 4.5px 4.5px 0 var(--ink), inset 0 1px 0 var(--rim);
+}
+
+.shortcut-box:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--ink), inset 0 1px 0 var(--rim);
+}
+
+.shortcut-hint {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+/* Fixed min-width keeps the keycap steady while live modifier previews
+   flow through it during recording. */
+.shortcut-kbd {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--tertiary-contrast);
+  background: var(--tertiary);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  padding: 3.5px 11px;
+  box-shadow: 2px 2px 0 var(--ink);
+  white-space: nowrap;
+  min-width: 64px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+/* Recording state — the whole box lights up in the accent colour, and the
+   long instruction replaces the idle title so the two never share a line:
+   nothing can overflow into the keycap. */
+.shortcut-box.recording {
+  border-color: var(--primary);
+  animation: recordingPulse 0.9s ease-in-out infinite;
+}
+
+.shortcut-box.recording .shortcut-hint {
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.shortcut-box.recording .shortcut-title {
+  display: none;
+}
+
+@keyframes recordingPulse {
+  0%, 100% { box-shadow: 3px 3px 0 var(--ink), 0 0 0 0 rgba(255, 42, 95, 0.45); }
+  50%      { box-shadow: 3px 3px 0 var(--ink), 0 0 0 6px rgba(255, 42, 95, 0); }
+}
+
+/* ───────────────────────────── Motion courtesy ───────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001s !important;
+  }
+}
