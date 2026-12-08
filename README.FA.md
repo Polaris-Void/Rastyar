@@ -1,6 +1,6 @@
 <div dir="rtl" align="center">
 
-<img src="assets/preview.png" alt="راستیار — پاپ‌آپ افزونه در تم تیره و روشن" width="100%">
+<img src="preview.png" alt="راستیار — پاپ‌آپ افزونه در تم تیره و روشن" width="100%">
 
 **همیارِ ترازِ متنِ فارسی در وب.**
 
@@ -80,6 +80,10 @@ git clone https://github.com/Polaris-Void/Rastyar.git
 ## استفاده
 
 روی آیکون تولبار کلیک کنید تا پاپ‌آپ باز شود. کارت بالایی یک ماتریس است — هر قابلیت × هر سطح:
+
+| تم تیره | تم روشن |
+| :---: | :---: |
+| ![پاپ‌آپ راستیار در تم تیره](popup-preview-dark.png) | ![پاپ‌آپ راستیار در تم روشن](popup-preview-light.png) |
 
 | | **همیشه فعال** (جهانی) | **در این سایت** (همین دامنه) |
 | :--- | :--- | :--- |
@@ -172,8 +176,9 @@ Rastyar/
 │   │   └── settings.js       # مدل مشترک تنظیمات (جهانی + هر سایت)
 │   ├── fonts/                # ۱۵ خانواده × Regular/Bold .woff2
 │   └── icons/                # icon16 / icon48 / icon128
-├── assets/
-│   └── preview.png           # بنر پیش‌نمایش بالای همین صفحه
+├── preview.png               # بنر پیش‌نمایش بالای همین صفحه
+├── popup-preview-dark.png    # پیش‌نمایش پاپ‌آپ — تم تیره
+├── popup-preview-light.png   # پیش‌نمایش پاپ‌آپ — تم روشن
 ├── README.md                 # مستندات انگلیسی
 └── README.FA.md              # مستندات فارسی (همین فایل)
 ```

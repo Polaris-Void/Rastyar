@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/preview.png" alt="Rastyar — the extension popup in dark and light themes" width="100%">
+<img src="preview.png" alt="Rastyar — the extension popup in dark and light themes" width="100%">
 
 **The Persian text-alignment companion for the web.**
 
@@ -80,6 +80,10 @@ Then load the `Rastyar` folder (the one with `manifest.json`) via **Load unpacke
 ## Usage
 
 Click the toolbar icon to open the popup. The top card is a matrix — every feature × every level:
+
+| Dark theme | Light theme |
+| :---: | :---: |
+| ![Rastyar popup in dark theme](popup-preview-dark.png) | ![Rastyar popup in light theme](popup-preview-light.png) |
 
 | | **Always on** (global) | **On this site** (this domain) |
 | :--- | :--- | :--- |
@@ -172,8 +176,9 @@ Rastyar/
 │   │   └── settings.js       # shared settings model (global + per-site)
 │   ├── fonts/                # 15 families × Regular/Bold .woff2
 │   └── icons/                # icon16 / icon48 / icon128
-├── assets/
-│   └── preview.png           # the preview banner at the top of this page
+├── preview.png               # the preview banner at the top of this page
+├── popup-preview-dark.png    # popup preview — dark theme
+├── popup-preview-light.png   # popup preview — light theme
 ├── README.md                 # English docs (this file)
 └── README.FA.md              # Persian docs
 ```
