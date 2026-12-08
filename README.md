@@ -10,7 +10,7 @@ Persian paragraphs become right-aligned, paragraph by paragraph, on every websit
 [![Telemetry](https://img.shields.io/badge/telemetry-none-0b7d72)](https://github.com/Polaris-Void/Rastyar)
 [![Fonts](https://img.shields.io/badge/fonts-15%20%C2%B7%20offline-8a6320)](https://github.com/Polaris-Void/Rastyar/tree/main/Rastyar/fonts)
 
-[English] · [فارسی](README.FA.md) · [Report an issue](https://github.com/Polaris-Void/Rastyar/issues)
+English | [فارسی](README.FA.md)
 
 </div>
 
@@ -230,14 +230,3 @@ They live in `chrome.storage.sync` and follow your signed-in browser profile.
 
 **How do I revert everything?**
 Turn the site switch off (or press the shortcut) — every engine class and inline style is taken back instantly and completely, and any element's own inline value returns to its original state. Removing the extension restores every page fully; nothing is ever written to the websites themselves.
-
-## About the author
-
-Rastyar is built by **[Polaris-Void](https://github.com/Polaris-Void)** — author of a family of dependency-free Windows tools:
-
-- [Polaris-Kit-Pro](https://github.com/Polaris-Void/Polaris-Kit-Pro) — all-in-one Windows management hub with a GUI
-- [Win-User-Backup](https://github.com/Polaris-Void/Win-User-Backup) — user shell-folder backup with dynamic registry paths
-- [Win-Drv-Backup](https://github.com/Polaris-Void/Win-Drv-Backup) — OEM driver backup/restore with DISM and PnPUtil
-- [Directory-Tree-Exporter](https://github.com/Polaris-Void/Directory-Tree-Exporter) — visual folder-tree reports
-
-Questions, ideas and pull requests are welcome in the [issue tracker](https://github.com/Polaris-Void/Rastyar/issues).

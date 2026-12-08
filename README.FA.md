@@ -10,7 +10,11 @@
 [![بدون داده‌برداری](https://img.shields.io/badge/telemetry-none-0b7d72)](https://github.com/Polaris-Void/Rastyar)
 [![فونت‌ها](https://img.shields.io/badge/fonts-15%20%C2%B7%20offline-8a6320)](https://github.com/Polaris-Void/Rastyar/tree/main/Rastyar/fonts)
 
-**فارسی** · [English](README.md) · [گزارش مشکل](https://github.com/Polaris-Void/Rastyar/issues)
+</div>
+
+<div align="center">
+
+[English](README.md) | فارسی
 
 </div>
 
@@ -230,14 +234,3 @@ Rastyar/
 
 **چطور همه‌چیز را برگردانم؟**
 سوییچ سایت را خاموش کنید (یا میانبر را بزنید) — همهٔ کلاس‌ها و استایل‌های درون‌خطیِ موتور فوراً و کامل پس گرفته می‌شوند و هر مقدارِ درون‌خطیِ خودِ عنصر به حالت اول برمی‌گردد. حذف افزونه هر صفحه را کاملاً به حالت اول برمی‌گرداند؛ چیزی در خود سایت‌ها نوشته نمی‌شود.
-
-## دربارهٔ سازنده
-
-راستیار را **[Polaris-Void](https://github.com/Polaris-Void)** ساخته است — سازندهٔ خانواده‌ای از ابزارهای ویندوزی بدون وابستگی:
-
-- [Polaris-Kit-Pro](https://github.com/Polaris-Void/Polaris-Kit-Pro) — هاب یکپارچهٔ مدیریت ویندوز با رابط گرافیکی
-- [Win-User-Backup](https://github.com/Polaris-Void/Win-User-Backup) — پشتیبان‌گیری از پوشه‌های shell کاربر با مسیرهای رجیستری پویا
-- [Win-Drv-Backup](https://github.com/Polaris-Void/Win-Drv-Backup) — پشتیبان‌گیری/بازگردانی درایورهای OEM با DISM و PnPUtil
-- [Directory-Tree-Exporter](https://github.com/Polaris-Void/Directory-Tree-Exporter) — گزارش درخت بصری پوشه‌ها
-
-سوال‌ها، ایده‌ها و pull requestها در [issue tracker](https://github.com/Polaris-Void/Rastyar/issues) خوش‌آمدند.
