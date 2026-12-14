@@ -956,7 +956,7 @@ Noto Nastaliq Urdu — SIL Open Font License 1.1
 (Copyright notices as published with the font on Google Fonts)
 ======================================================================
 
-Copyright 2016 The Noto Nastaliq Urdu Project Authors (https://github.com/notofonts/nastaliq-urdu)
+Copyright 2016 The Noto Nastaliq Urdu Project Authors (https://github.com/notofonts/nastaliq)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
