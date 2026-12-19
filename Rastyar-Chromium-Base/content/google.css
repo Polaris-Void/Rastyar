@@ -1,0 +1,112 @@
+/* Rastyar — Google search anchor styles (beta module).
+   Everything here is scoped to the marker classes google.js sets on
+   <html> while the anchor is active — on no other page does anything
+   match. Two families of pages behave differently:
+
+   • rastyar-serp — a plain results page: the document itself never
+     flips. Google's own LTR skeleton (logo, search bar, account/apps/
+     share cluster) stays byte-identically in place, and the content
+     rail is re-anchored to the right edge with margins and row order
+     alone. Persian text right-aligns and English text keeps Google's
+     own left alignment — per paragraph, by the engine, on one page.
+
+   • everything else (homepage, udm views such as AI Mode) — the
+     classic document flip: dir="rtl" plus the same rules, exactly as
+     always. */
+
+/* The search box follows its OWN query language, never the page's: a
+   Persian query anchors its text at the right edge of the box — the way
+   it does on Google's own Persian UI — while a Latin query ("zoomit.ir")
+   keeps the box exactly as Google drew it. rastyar-gq = "the live
+   query is RTL". */
+html.rastyar-g.rastyar-gq textarea[name="q"],
+html.rastyar-g.rastyar-gq input[name="q"] {
+  direction: rtl !important;
+  text-align: right !important;
+}
+
+/* Suggestions anchor their text to the right edge when the query is
+   Persian (the suggestions for a Persian query usually are). */
+html.rastyar-g.rastyar-gq [role="listbox"] li,
+html.rastyar-g.rastyar-gq [role="listbox"] [role="option"] {
+  text-align: right !important;
+}
+
+/* On a plain SERP the search-bar wrapper slides toward the right —
+   toward the tools corner — but keeps a comfortable gap (13vw) so it
+   can never collide with the account/apps/share cluster, and only on
+   wide layouts (mobile SERPs keep Google's own geometry). A wrapper
+   that already spans its area ignores margins — nothing moves. */
+@media (min-width: 900px) {
+  html.rastyar-g.rastyar-serp #searchform > div {
+    margin-left: auto !important;
+    margin-right: 13vw !important;
+  }
+}
+
+/* On flipped pages (homepage, udm views) the search-bar wrapper keeps its
+   classic flush-right anchoring — exactly the shipped behavior. */
+html.rastyar-g:not(.rastyar-serp) #searchform > div {
+  margin-left: auto !important;
+  margin-right: 0 !important;
+}
+
+/* The tab strip (All / Images / Videos / News …), the filter-chip strip
+   and the appbar rows re-order from the RIGHT edge of their own
+   full-width strips on a plain SERP: the first tab sits rightmost, the
+   chips read right-to-left, exactly like Google's own Persian UI.
+   direction alone — no display, no position, no box is ever moved. */
+html.rastyar-g.rastyar-serp #hdtb,
+html.rastyar-g.rastyar-serp #hdtb-sc,
+html.rastyar-g.rastyar-serp #appbar,
+html.rastyar-g.rastyar-serp [role="tablist"],
+html.rastyar-g.rastyar-serp #sl-face-pill,
+html.rastyar-g.rastyar-serp #chips,
+html.rastyar-g.rastyar-serp #xjs,
+html.rastyar-g.rastyar-serp #botstuff {
+  direction: rtl !important;
+}
+
+/* The results row on a plain SERP: Google lays the knowledge panel (#rhs)
+   beside the results column — floated right, or a flex row with the panel
+   last. While the anchor is active the row reverses (a float model is
+   covered by the #rhs rule below) so the RESULTS column owns the right
+   edge and the panel takes the left — exactly where Google's own RTL UI
+   places it. flex-direction alone; a block (non-flex) row ignores it. */
+html.rastyar-g.rastyar-serp #rcnt {
+  flex-direction: row-reverse !important;
+}
+
+/* The centered column goes flush right. Google centers its results
+   column with auto margins; while the anchor is active every centered
+   container — the page column (#main / #cnt / #rcnt / #center_col) and
+   the footer area (#foot / #xjs / #botstuff) — re-anchors to the right
+   edge of the page, so a Persian results page reads entirely from the
+   right edge, never centered in the middle of the page. Margin-only
+   overrides: widths, padding and positions are never touched, so a
+   container that already spans the page simply ignores them (no free
+   space → nothing moves). Inner lists (#rso itself) are never touched —
+   only the self-centering container-level nodes Google actually gives
+   margins to. */
+html.rastyar-g #main,
+html.rastyar-g #cnt,
+html.rastyar-g #rcnt,
+html.rastyar-g #center_col,
+html.rastyar-g #foot,
+html.rastyar-g #xjs,
+html.rastyar-g #botstuff,
+html.rastyar-g footer {
+  margin-left: auto !important;
+  margin-right: 0 !important;
+}
+
+/* Knowledge panel: on LTR Google it floats to the RIGHT of the results
+   column (float is physical and never flips with dir). While the anchor
+   is active it flips to the left — exactly where Google's own RTL UI
+   places it — so the results column keeps the right side. No-op when
+   Google already lays the panel out with flex (float is then ignored
+   anyway). */
+html.rastyar-g #rhs,
+html.rastyar-g div[id$="rhs"] {
+  float: left !important;
+}
