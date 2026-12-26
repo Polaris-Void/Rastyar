@@ -2,6 +2,8 @@
 
 <img src="preview.png" alt="Rastyar — the extension popup in dark and light themes" width="100%">
 
+English | [فارسی](README.FA.md)
+
 **The Persian text-alignment companion for the web — Chrome & Firefox.**
 
 Persian paragraphs become right-aligned, paragraph by paragraph, on every website — exactly like a word processor's right-align button — while the page's direction, English text, deliberate design, centered layouts and code blocks stay exactly as the designer drew them. The same intelligence runs inside chat bubbles, rich editors, component frameworks' custom elements (Google AI Studio included), iframes, shadow DOM, mic-dictated text, browser-translated pages, and even the print layout. A Persian Google search reads from the right edge — results column flush right, tabs from the right, Persian results right-aligned and English ones left-aligned on the very same page — even when the query itself is Latin (searching "zoomit.ir" still right-anchors the Persian results it returns); a page the browser translates into Persian is treated like a page that was born Persian.
@@ -11,8 +13,6 @@ Persian paragraphs become right-aligned, paragraph by paragraph, on every websit
 [![Firefox MV3](https://img.shields.io/badge/Firefox-MV3-ff7139?logo=firefox&logoColor=white)](#install-firefox)
 [![telemetry](https://img.shields.io/badge/telemetry-none-0b7d72)](#privacy--permissions)
 [![fonts](https://img.shields.io/badge/fonts-15%20%C2%B7%20offline-8a6320)](#bundled-fonts)
-
-English | [فارسی](README.FA.md)
 
 </div>
 
