@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="preview.png" alt="Rastyar — the extension popup in dark and light themes" width="100%">
+<img src="PREVIEW.png" alt="Rastyar — the extension popup in light and dark themes" width="100%">
 
 English | [فارسی](README.FA.md)
 
@@ -8,11 +8,18 @@ English | [فارسی](README.FA.md)
 
 Persian paragraphs become right-aligned, paragraph by paragraph, on every website — exactly like a word processor's right-align button — while the page's direction, English text, deliberate design, centered layouts and code blocks stay exactly as the designer drew them. The same intelligence runs inside chat bubbles, rich editors, component frameworks' custom elements (Google AI Studio included), iframes, shadow DOM, mic-dictated text, browser-translated pages, and even the print layout. A Persian Google search reads from the right edge — results column flush right, tabs from the right, Persian results right-aligned and English ones left-aligned on the very same page — even when the query itself is Latin (searching "zoomit.ir" still right-anchors the Persian results it returns); a page the browser translates into Persian is treated like a page that was born Persian.
 
+**v5 · 15 offline fonts · Chromium 111+ / Firefox 142+ · ≈1.46 MiB per package**
+
 [![release](https://img.shields.io/github/v/release/Polaris-Void/Rastyar?color=2ea44f)](https://github.com/Polaris-Void/Rastyar/releases)
 [![Chrome MV3](https://img.shields.io/badge/Chrome-MV3-2dd4bf?logo=googlechrome&logoColor=white)](#install-chromium)
 [![Firefox MV3](https://img.shields.io/badge/Firefox-MV3-ff7139?logo=firefox&logoColor=white)](#install-firefox)
+[![offline 100%](https://img.shields.io/badge/offline-100%25-0b7d72)](#privacy--permissions)
 [![telemetry](https://img.shields.io/badge/telemetry-none-0b7d72)](#privacy--permissions)
 [![fonts](https://img.shields.io/badge/fonts-15%20%C2%B7%20offline-8a6320)](#bundled-fonts)
+[![zero dependencies](https://img.shields.io/badge/dependencies-0-2ea44f)](#how-it-works)
+[![Apache 2.0 license](https://img.shields.io/badge/license-Apache--2.0-blue)](#license)
+
+**⬇ [Download for Chromium (v5)](https://github.com/Polaris-Void/Rastyar/releases/download/v5/Rastyar-Chromium-Base.zip)** · **⬇ [Download for Firefox (v5)](https://github.com/Polaris-Void/Rastyar/releases/download/v5/Rastyar-Firefox-Base.zip)** · [Install](#install) · [Features](#features) · [Fonts](#bundled-fonts)
 
 </div>
 
@@ -24,18 +31,20 @@ Persian paragraphs become right-aligned, paragraph by paragraph, on every websit
 
 Persian text in a left-aligned page hangs from the wrong edge, and mixed Persian/English paragraphs become unreadable. But right-aligning the whole page (flipping `direction`) breaks everything designed for LTR: flex rows reorder, table columns swap, chat bubbles jump to the other side.
 
-| Approach | Persian paragraph | English paragraph | Layout, menus, chat bubbles |
-| :--- | :--- | :--- | :--- |
-| Do nothing | wrong edge | fine | fine |
-| Flip page direction | fixed | **scrambled / broken** | **broken** |
-| **Rastyar (word-processor model)** | fixed, paragraph by paragraph | **untouched** | **untouched — not a single box moves** |
+<table width="100%">
+<thead><tr><th align="left">Approach</th><th align="left">Persian paragraph</th><th align="left">English paragraph</th><th align="left">Layout, menus, chat bubbles</th></tr></thead>
+<tbody>
+<tr><td align="left">Do nothing</td><td align="left">wrong edge</td><td align="left">fine</td><td align="left">fine</td></tr>
+<tr><td align="left">Flip page direction</td><td align="left">fixed</td><td align="left"><strong>scrambled / broken</strong></td><td align="left"><strong>broken</strong></td></tr>
+<tr><td align="left"><strong>Rastyar (word-processor model)</strong></td><td align="left">fixed, paragraph by paragraph</td><td align="left"><strong>untouched</strong></td><td align="left"><strong>untouched — not a single box moves</strong></td></tr>
+</tbody></table>
 
 ## The word-processor model
 
 A word processor keeps two independent attributes on every paragraph: the **writing direction** (the order its letters read in) and the **alignment** (the edge its lines hang from). Rastyar mirrors that separation exactly:
 
-- **Alignment is the only thing the engine ever writes.** A left-hanging Persian paragraph is re-anchored to the right edge with `text-align: right` — the word processor's right-align button. Deliberate design is preserved: centered paragraphs stay centered, justified paragraphs stay justified (only their final line is re-anchored right), and blocks the site already right-aligned are never touched.
-- **Direction is never written — on any element, in any circumstance.** Flow direction belongs to the page; flipping it reorders flex rows, table columns and chat bubbles, which is precisely what must never happen. Instead, a paragraph the site did **not** already give an RTL direction carries `unicode-bidi: plaintext`, so the browser reads it by its own first strong letter — the same rule as `dir="auto"` — while the block's layout stays byte-for-byte the site's own. "من از PS4 استفاده می‌کنم." reads in the correct word order. On a page that already flows RTL the paragraph keeps the site's own direction: re-deriving it there could only flip a row that merely opens with a Latin name ("IDM Backup Manager تهیه پشتیبان…") and yank its leading icon across the row — so native RTL pages render pixel-identically with the engine on or off.
+- **Alignment is the only thing the paragraph engine ever writes.** A left-hanging Persian paragraph is re-anchored to the right edge with `text-align: right` — the word processor's right-align button. Deliberate design is preserved: centered paragraphs stay centered, justified paragraphs stay justified (only their final line is re-anchored right), and blocks the site already right-aligned are never touched.
+- **The engine never writes direction — on any element, in any circumstance.** Flow direction belongs to the page; flipping it reorders flex rows, table columns and chat bubbles, which is precisely what must never happen. Instead, a paragraph the site did **not** already give an RTL direction carries `unicode-bidi: plaintext`, so the browser reads it by its own first strong letter — the same rule as `dir="auto"` — while the block's layout stays byte-for-byte the site's own. "من از PS4 استفاده می‌کنم." reads in the correct word order. On a page that already flows RTL the paragraph keeps the site's own direction: re-deriving it there could only flip a row that merely opens with a Latin name ("IDM Backup Manager تهیه پشتیبان…") and yank its leading icon across the row — so native RTL pages render pixel-identically with the engine on or off. (The one deliberate exception lives in the separate Google module: Google's homepage and AI Mode views flip the document while the query is Persian — see the FAQ.)
 - **Switching off is a perfect restore.** Everything the engine ever wrote (classes, and in rare cases a verified inline style) is taken back instantly and completely by one switch.
 
 ## What makes it different
@@ -56,36 +65,38 @@ A word processor keeps two independent attributes on every paragraph: the **writ
 - **Multi-level switches** — a global key per feature plus a real on/off switch per site. A site's explicit exception survives global toggles and keeps its value from then on.
 - **15 bundled Persian fonts** — fully offline `woff2`, Vazirmatn by default, Nastaliq included with calligraphy-friendly line spacing. Every font chip in the popup renders in its own font, and icon fonts and code blocks always keep their own typeface.
 - **Fonts at two levels** — the "Default font" tab picks the family for every website; the "Font" tab picks a dedicated family for just this site (the "Default" chip means "inherit the default"). A site's pick stays until you change it yourself.
-- **Google Search anchor** — while the submitted query (or the live search box, while typing) is Persian — or the results themselves are Persian — the SERP is right-anchored: the centered results column re-anchored flush right, the tab strip (All / Images / Videos …) and filter chips re-ordered from the right edge of their strips, the search-bar wrapper sliding toward the right (stopping short of the tools corner, never colliding with it), and the knowledge panel taking the left side — while the page's skeleton (logo, search bar, account / apps / share) stays exactly as drawn, the document itself never flips, and the paragraph engine keeps Persian right / English left on one page. The search box follows its own query language: a Persian query anchors right, a Latin one keeps Google's drawing. Soft navigations (new query without reload) are followed live; non-Persian pages keep the page as drawn; Google's own RTL pages are never touched.
-- **Browser-translation bridge** — a page translated into Persian by the browser is right-aligned paragraph by paragraph and (on Google Search) mirrored; reverting to the original language strips every mark again. Born-Persian pages never count as translated.
+- **Google Search anchor** *(beta module)* — while the submitted query (or the live search box, while typing) is Persian — or the results themselves are Persian — the SERP is right-anchored: the centered results column re-anchored flush right, the tab strip (All / Images / Videos …) and filter chips re-ordered from the right edge of their strips, the search-bar wrapper sliding toward the right (stopping short of the tools corner, never colliding with it), and the knowledge panel taking the left side — while the page's skeleton (logo, search bar, account / apps / share) stays exactly as drawn, the document itself never flips on a results page, and the paragraph engine keeps Persian right / English left on one page. The search box follows its own query language: a Persian query anchors right, a Latin one keeps Google's drawing. Soft navigations (new query without reload) are followed live; non-Persian pages keep the page as drawn; Google's own RTL pages are never touched.
+- **Browser-translation bridge** *(beta module)* — a page translated into Persian by the browser is right-aligned paragraph by paragraph and (on Google Search) mirrored; reverting to the original language strips every mark again. Born-Persian pages never count as translated.
 - **Design-safe** — deliberate `center`/`justify` preserved, flex/grid/table containers and inline boxes never re-flowed, `pre`/`code` and code editors skipped, plus `[data-rastyar-ignore]` subtrees.
 - **SPA-ready** — a `MutationObserver` batches DOM changes with `requestAnimationFrame` and a 600-blocks-per-frame budget; hidden tabs/modals are parked on an `IntersectionObserver` and fixed the frame they become visible.
 - **Every layer of the page** — all iframes (including `about:blank`), open shadow trees, and input events that cross the shadow boundary.
 - **Print-aware** — `beforeprint` re-judges the whole document (hidden content included) and the rules are re-asserted inside `@media print`; what you see right-aligned prints right-aligned.
-- **Customizable shortcut** — `Alt + R` by default, record any combination in the popup, with an on-page toast. The shortcut toggles both features for the current site (on ← off ← on) — even when the global keys are off — and saves that site's choice.
+- **Customizable shortcut** — `Alt + R` by default, record any combination in the popup, with an on-page toast. The shortcut toggles both features for the current site (on ⇄ off) — even when the global keys are off — and saves that site's choice.
 - **5 alignment animations** — Fade, Blur, Wave, Glitch, Slide — or none. Only user-driven changes animate; the first paint is silent.
-- **Glassy Persian popup** — 400×555, dark/light/auto themes, compact enough that every control fits without scrolling, with a live `ON` / `ف` badge on the toolbar icon.
+- **Glassy Persian popup** — dark/light/auto themes (dark by default), compact enough that every control fits without scrolling, with a live `ON` / `ف` badge on the toolbar icon.
 - **Privacy by design** — no analytics, no telemetry, no remote code, no network requests of any kind; fonts load from the extension bundle itself.
 
 ## Releases — one project, two packages
 
-Rastyar ships as **two separate release archives** on this repository's [Releases](https://github.com/Polaris-Void/Rastyar/releases) page — one per browser engine, built from the same source tree and behaviorally identical in features:
+The **v5** release on this repository's [Releases](https://github.com/Polaris-Void/Rastyar/releases) page carries **two archives** — one per browser engine, built from the same source tree and behaviorally identical in features:
 
-| Archive | For | Layout inside the archive | Extras |
-| :--- | :--- | :--- | :--- |
-| `RASTYAR-CHROMIUM-BASE.zip` | Chrome, Edge, Brave, Vivaldi, Opera, Arc… | one root folder, `RASTYAR-CHROMIUM-BASE/` — extract, then **Load unpacked** that folder | declares `minimum_chrome_version: 111` |
-| `RASTYAR-FIREFOX-BASE.zip` | Firefox & Firefox for Android | one root folder, `RASTYAR-FIREFOX-BASE/` — extract, then load its `manifest.json` (see below); for an AMO submission, zip the folder's *contents* so the manifest sits at the archive root | AMO-ready: `browser_specific_settings.gecko` (stable add-on id, Firefox 142+), zero-data-collection declaration |
+<table width="100%">
+<thead><tr><th align="left">Archive</th><th align="left">For</th><th align="left">How it loads</th><th align="left">Extras</th></tr></thead>
+<tbody>
+<tr><td align="left"><code>Rastyar-Chromium-Base.zip</code></td><td align="left">Chrome, Edge, Brave, Vivaldi, Opera, Arc…</td><td align="left">extract, then <strong>Load unpacked</strong> the folder containing <code>manifest.json</code></td><td align="left">declares <code>minimum_chrome_version: 111</code></td></tr>
+<tr><td align="left"><code>Rastyar-Firefox-Base.zip</code></td><td align="left">Firefox</td><td align="left">extract, then load its <code>manifest.json</code> (see below); for an AMO submission, zip the folder's <em>contents</em> so the manifest sits at the archive root</td><td align="left">AMO-ready: <code>browser_specific_settings.gecko</code> (stable add-on id, Firefox 142+), zero-data-collection declaration</td></tr>
+</tbody></table>
 
-Both archives contain the complete extension (engine, Google anchor, translation bridge, popup, 15 offline fonts) plus the Apache-2.0 `LICENSE`, and carry **no version in their names** — the extension itself is version 5. The Chromium archive passed its full automated end-to-end suite in a real browser against the shipped artifact — including the 82-check Google SERP run (anchor geometry, tools-cluster pinning, mixed-language results, soft navigation, AI Mode, own-RTL no-op) — and the Firefox archive passes **`web-ext lint` with 0 errors, 0 notices, 0 warnings**.
+Both archives contain the complete extension (engine, Google anchor, translation bridge, popup, 15 offline fonts) plus the Apache-2.0 `LICENSE`, and carry **no version in their names** — the extension itself is version 5.
 
 ## Install
 
 <a name="install-chromium"></a>
 ### Chromium — Chrome, Edge, Brave, Vivaldi, Opera
 
-1. Download **`RASTYAR-CHROMIUM-BASE.zip`** from the Chromium release on the [releases](https://github.com/Polaris-Void/Rastyar/releases) page and extract it.
+1. Download **[`Rastyar-Chromium-Base.zip`](https://github.com/Polaris-Void/Rastyar/releases/download/v5/Rastyar-Chromium-Base.zip)** from the [v5 release](https://github.com/Polaris-Void/Rastyar/releases) and extract it.
 2. Open `chrome://extensions` and enable **Developer mode**.
-3. Click **Load unpacked** and pick the extracted **`RASTYAR-CHROMIUM-BASE`** folder — the one containing `manifest.json`.
+3. Click **Load unpacked** and pick the extracted folder containing `manifest.json`.
 
 Any up-to-date Chromium-based browser works the same way from its own extensions page (`edge://extensions`, `brave://extensions`, …).
 
@@ -96,53 +107,69 @@ Any up-to-date Chromium-based browser works the same way from its own extensions
 git clone https://github.com/Polaris-Void/Rastyar.git
 ```
 
-Then load the repo's `Rastyar` folder (the one with `manifest.json`) via **Load unpacked**. No build, no dependencies.
+Then load the repo's `Rastyar-Chromium-Base` folder (the one with `manifest.json`) via **Load unpacked**. No build, no dependencies.
 </details>
 
 <a name="install-firefox"></a>
-### Firefox — Firefox for desktop & Android
+### Firefox
 
 Until the add-on is listed on [addons.mozilla.org](https://addons.mozilla.org/) (submission planned — see the [roadmap](#roadmap)), load the Firefox archive as a temporary add-on:
 
-1. Download **`RASTYAR-FIREFOX-BASE.zip`** from the Firefox release on the [releases](https://github.com/Polaris-Void/Rastyar/releases) page and extract it.
+1. Download **[`Rastyar-Firefox-Base.zip`](https://github.com/Polaris-Void/Rastyar/releases/download/v5/Rastyar-Firefox-Base.zip)** from the [v5 release](https://github.com/Polaris-Void/Rastyar/releases) and extract it.
 2. Open `about:debugging#/runtime/this-firefox`.
-3. Click **Load Temporary Add-on…** and select the extracted folder's **`manifest.json`** (`RASTYAR-FIREFOX-BASE/manifest.json`).
+3. Click **Load Temporary Add-on…** and select the extracted folder's **`manifest.json`**.
 
 The add-on then runs fully — engine, fonts, anchor, popup — until the browser is restarted; re-loading it afterwards is one click. Once listed on AMO, installing from the store becomes the permanent one-click path (for that submission, re-zip the *contents* of the extracted folder so `manifest.json` sits at the archive root — exactly what AMO expects). Firefox 142 or newer is required (the manifest carries Firefox's built-in zero-data-collection declaration, which needs it; the code itself runs on much older Firefox too).
+
+<details>
+<summary>From source (the repo itself)</summary>
+
+```bash
+git clone https://github.com/Polaris-Void/Rastyar.git
+```
+
+Then load `Rastyar-Firefox-Base/manifest.json` as a temporary add-on, as above. No build, no dependencies.
+</details>
 
 ## Usage
 
 Click the toolbar icon to open the popup. The top card is a matrix — every feature × every level:
 
-| Dark theme | Light theme |
-| :---: | :---: |
-| ![Rastyar popup in dark theme](popup-preview-dark.png) | ![Rastyar popup in light theme](popup-preview-light.png) |
+<table width="100%">
+<tr><th align="center">Dark theme</th><th align="center">Light theme</th></tr>
+<tr>
+<td align="center"><img src="POPUP-PREVIEW-DARK.png" alt="Rastyar popup in dark theme" width="100%"></td>
+<td align="center"><img src="POPUP-PREVIEW-LIGHT.png" alt="Rastyar popup in light theme" width="100%"></td>
+</tr>
+</table>
 
-| | **Always on** (global) | **On this site** (this domain) |
-| :--- | :--- | :--- |
-| **Smart right-align** | on/off for every website | on/off for the current domain only |
-| **Persian font** | on/off for every website | on/off for the current domain only |
+<table width="100%">
+<thead><tr><th align="left"></th><th align="left"><strong>Always on</strong> (global)</th><th align="left"><strong>On this site</strong> (this domain)</th></tr></thead>
+<tbody>
+<tr><td align="left"><strong>Smart right-align</strong></td><td align="left">on/off for every website</td><td align="left">on/off for the current domain only</td></tr>
+<tr><td align="left"><strong>Persian font</strong></td><td align="left">on/off for every website</td><td align="left">on/off for the current domain only</td></tr>
+</tbody></table>
 
 - The "On this site" switch follows the global key until you touch it. Changing it creates an explicit exception and that site keeps its value from then on.
 - Turning a global key off keeps the sites you explicitly enabled on; only the following sites go off.
 
 Fonts live on two levels: the "Font" tab chooses for this site only, and the "Default font" tab chooses the family every site without its own pick inherits. Picking the "Default" chip in the "Font" tab clears the site's dedicated pick.
 
-The decision order, separately per feature:
-
-**explicit site choice ← global key ← off**
+The decision order, separately per feature: **an explicit site choice wins; otherwise the global key decides.**
 
 The rest of the popup:
 
-| Control | What it does |
-| :--- | :--- |
-| **Font / Default font** | "Font" tab: this site's family (the "Default" chip = inherit the default). "Default font" tab: the family for every website. Every chip previews its own font. |
-| **Alignment animation** | Fade / Blur / Wave / Glitch / Slide / none — the motion seen as blocks are right-aligned. |
-| **Page keyboard shortcut** | Click the box and press a new combination (`Escape` cancels); "reset" returns to `Alt + R`. |
-| Theme button (header) | Cycles dark → light → auto; dark by default. |
-| GitHub button (header) | Opens the project page on GitHub. |
+<table width="100%">
+<thead><tr><th align="left">Control</th><th align="left">What it does</th></tr></thead>
+<tbody>
+<tr><td align="left"><strong>Font / Default font</strong></td><td align="left">"Font" tab: this site's family (the "Default" chip = inherit the default). "Default font" tab: the family for every website. Every chip previews its own font.</td></tr>
+<tr><td align="left"><strong>Alignment animation</strong></td><td align="left">Fade / Blur / Wave / Glitch / Slide / none — the motion seen as blocks are right-aligned.</td></tr>
+<tr><td align="left"><strong>Page keyboard shortcut</strong></td><td align="left">Click the box and press a new combination (<code>Escape</code> cancels); "reset" returns to <code>Alt + R</code>.</td></tr>
+<tr><td align="left">Theme button (header)</td><td align="left">Cycles dark → light → auto; dark by default.</td></tr>
+<tr><td align="left">GitHub button (header)</td><td align="left">Opens the project page on GitHub.</td></tr>
+</tbody></table>
 
-`Alt + R` (or your custom combination) toggles both features for the current site (on ← off ← on) — the site's explicit exception is saved — and shows a small toast. Modifier-less shortcuts are ignored while typing.
+`Alt + R` (or your custom combination) toggles both features for the current site (on ⇄ off) — the site's explicit exception is saved — and shows a small toast. Modifier-less shortcuts are ignored while typing.
 
 ## How it works
 
@@ -163,8 +190,8 @@ Rastyar operates through complementary, standards-based layers — each paying o
 9. **Cascade verification & escalation.** Every applied right-alignment is verified with `getComputedStyle` on the next frame; if a higher-specificity `!important` won, the verdict escalates to an inline `!important` and the element's previous inline value is stored in a data attribute — switching off restores everything exactly.
 10. **Multi-level state.** Each feature resolves independently: a site's explicit value, else the global key. The content script listens to `chrome.storage.onChanged`, so popup changes apply instantly, without refresh, on every tab and iframe.
 11. **Printing.** `beforeprint` runs one final pass over the whole document (hidden content included), and the rules are re-asserted inside `@media print`.
-12. **Google Search anchor.** While a submitted query is Persian (the `q=` parameter — or the live box while typing, before submitting) — or the results themselves are Persian, voted by their own text with the same first-strong rule — the results page is re-anchored right WITHOUT ever flipping the document: the centered results column re-anchors flush right (margin-only overrides), the tab strip and filter chips re-order from the right edge of their strips, the search-bar wrapper slides toward the right with a guaranteed gap before the tools corner, and the knowledge panel takes the left side. Google's own skeleton — logo, search bar, the account / Google-apps / share cluster — never moves a pixel, Persian result cards keep their native RTL reading, English cards and prose keep Google's left alignment, and the search box follows its own query language. A soft navigation to a new query re-runs the whole gate live. The homepage and the udm views (AI Mode) keep the classic document flip instead — and a MutationObserver re-asserts it if Google's boot script resets `dir`. The anchor is scoped strictly to bare google.* search pages (`/search`, `/`, `/webhp`) — never mail, drive, maps or other app subdomains, and never any other website. Pages Google already serves RTL are a strict no-op.
-13. **Translation bridge.** The browser's built-in translator rewrites the DOM in place — in-place text rewrites and replaced nodes, with no events. A bridge recognizes that burst, measures the page's own text, and treats a page translated into Persian exactly like a Persian page (right-aligned by the paragraph engine, mirrored on Google Search); reverting to the original language unwinds everything. A born-Persian page never counts as translated — DOM markers alone never decide anything.
+12. **Google Search anchor** *(beta)*. While a submitted query is Persian (the `q=` parameter — or the live box while typing, before submitting) — or the results themselves are Persian, voted by their own text with the same first-strong rule — the results page is re-anchored right WITHOUT ever flipping the document: the centered results column re-anchors flush right (margin-only overrides), the tab strip and filter chips re-order from the right edge of their strips, the search-bar wrapper slides toward the right with a guaranteed gap before the tools corner, and the knowledge panel takes the left side. Google's own skeleton — logo, search bar, the account / Google-apps / share cluster — never moves a pixel, Persian result cards keep their native RTL reading, English cards and prose keep Google's left alignment, and the search box follows its own query language. A soft navigation to a new query re-runs the whole gate live. The homepage and the udm views (AI Mode) keep the classic document flip instead — and a MutationObserver re-asserts it if Google's boot script resets `dir`. The anchor is scoped strictly to bare google.* search pages (`/search`, `/`, `/webhp`) — never mail, drive, maps or other app subdomains, and never any other website. Pages Google already serves RTL are a strict no-op.
+13. **Translation bridge** *(beta)*. The browser's built-in translator rewrites the DOM in place — in-place text rewrites and replaced nodes, with no events. A bridge recognizes that burst, measures the page's own text, and treats a page translated into Persian exactly like a Persian page (right-aligned by the paragraph engine, mirrored on Google Search); reverting to the original language unwinds everything. A born-Persian page never counts as translated — DOM markers alone never decide anything.
 
 ### Excluding any element
 
@@ -178,64 +205,80 @@ Applied classes (for custom CSS): `rastyar-block` (state marker), `rastyar-plain
 
 ## Bundled fonts
 
-All fonts ship locally as `woff2` (400/700 weights) and are served from the extension itself with `font-display: swap` — zero network requests. Fallback chain: `Tahoma, 'Segoe UI', system-ui, -apple-system, sans-serif`. Font changes are independent of the alignment switch. All 15 families are released by their authors under the SIL Open Font License 1.1 — the full license texts ship inside the bundle (`Rastyar/fonts/LICENSES.txt`).
+All fonts ship locally as `woff2` and are served from the extension itself with `font-display: swap` — zero network requests. Most families carry separate Regular/Bold (400/700) files; the three variable families (Nastaliq, Noto Naskh Arabic, Markazi Text) ship one file covering both declared weights, and Vazirmatn adds a Black (900) file for the popup — 28 font files in all. Fallback chain: `Tahoma, 'Segoe UI', system-ui, -apple-system, sans-serif`. Font changes are independent of the alignment switch. All 15 families are released by their authors under the SIL Open Font License 1.1 — the full license texts ship inside the bundle ([`Rastyar-Chromium-Base/fonts/LICENSES.txt`](Rastyar-Chromium-Base/fonts/LICENSES.txt)).
 
-| Font | Label | Font | Label |
-| :--- | :--- | :--- | :--- |
-| **Vazirmatn** (default) | وزیرمتن | Gandom | گندم |
-| Vazir | وزیر | Parastoo | پرستو |
-| Sahel | ساحل | Estedad | استعداد |
-| Samim | صمیم | Mikhak | میخک |
-| Shabnam | شبنم | **Noto Nastaliq Urdu** | نستعلیق |
-| Tanha | تنها | Noto Naskh Arabic | نوتو نسخ |
-| IBM Plex Sans Arabic | پلکس | Markazi Text | مرکزی |
-| Amiri | امیری | | |
+<table width="100%">
+<thead><tr><th align="left">Font</th><th align="left">Label</th><th align="left">Font</th><th align="left">Label</th></tr></thead>
+<tbody>
+<tr><td align="left"><strong>Vazirmatn</strong> (default)</td><td align="left">وزیرمتن</td><td align="left">Gandom</td><td align="left">گندم</td></tr>
+<tr><td align="left">Vazir</td><td align="left">وزیر</td><td align="left">Parastoo</td><td align="left">پرستو</td></tr>
+<tr><td align="left">Sahel</td><td align="left">ساحل</td><td align="left">Estedad</td><td align="left">استعداد</td></tr>
+<tr><td align="left">Samim</td><td align="left">صمیم</td><td align="left">Mikhak</td><td align="left">میخک</td></tr>
+<tr><td align="left">Shabnam</td><td align="left">شبنم</td><td align="left"><strong>Noto Nastaliq Urdu</strong></td><td align="left">نستعلیق</td></tr>
+<tr><td align="left">Tanha</td><td align="left">تنها</td><td align="left">Noto Naskh Arabic</td><td align="left">نوتو نسخ</td></tr>
+<tr><td align="left">IBM Plex Sans Arabic</td><td align="left">پلکس</td><td align="left">Markazi Text</td><td align="left">مرکزی</td></tr>
+<tr><td align="left">Amiri</td><td align="left">امیری</td><td align="left"></td><td align="left"></td></tr>
+</tbody></table>
 
 Nastaliq is a hand that draws far outside the em box; prose paragraphs automatically get an airier line height so the strokes stay whole, while UI chrome (buttons, nav, form controls) keeps the site's own spacing. Icon fonts (Material Icons, Font Awesome-style classes, …) and code blocks keep their own font by default.
 
 ## Project structure
 
 ```
-Rastyar/                        # the extension folder — Load unpacked this one
-├── manifest.json               # MV3 manifest (storage, activeTab, scripting)
-├── background.js               # service worker — badge + settings migration
-├── content/
-│   ├── content.js              # alignment engine, detection layers, observers, shortcut
-│   ├── content.css             # alignment classes, 5 animations, toast, print layer
-│   ├── google.js               # Google Search right-anchor (query + results vote)
-│   ├── google.css              # anchor styles (flush-right column, tab rows, box slide)
-│   └── translate.js            # browser-translation bridge
-├── popup/
-│   ├── popup.html              # glassy Persian UI (switch matrix)
-│   ├── popup.css               # themes + per-font chip previews
-│   ├── popup.js                # multi-level settings logic, shortcut recording
-│   └── theme-boot.js           # theme applied before first paint
-├── shared/
-│   ├── fonts.js                # shared font catalog
-│   └── settings.js             # shared settings model (global + per-site)
-├── fonts/                      # 15 families × Regular/Bold .woff2 — SIL OFL 1.1
-└── icons/                      # icon16 / icon48 / icon128
+Rastyar/
+├── Rastyar-Chromium-Base/      ← Chromium build — Load unpacked this folder
+│   ├── manifest.json           # MV3 manifest (storage, activeTab, scripting)
+│   ├── background.js           # service worker — badge + settings migration
+│   ├── content/
+│   │   ├── content.js          # alignment engine, detection layers, observers, shortcut
+│   │   ├── content.css         # alignment classes, 5 animations, toast, print layer
+│   │   ├── google.js           # Google Search right-anchor (beta)
+│   │   ├── google.css          # anchor styles (flush-right column, tab rows, box slide)
+│   │   └── translate.js        # browser-translation bridge (beta)
+│   ├── popup/
+│   │   ├── popup.html          # glassy Persian UI (switch matrix)
+│   │   ├── popup.css           # themes + per-font chip previews
+│   │   ├── popup.js            # multi-level settings logic, shortcut recording
+│   │   └── theme-boot.js       # theme applied before first paint
+│   ├── shared/
+│   │   ├── fonts.js            # shared font catalog (15 families)
+│   │   └── settings.js         # shared settings model (global + per-site)
+│   ├── fonts/                  # 15 families, 28 .woff2 files — SIL OFL 1.1
+│   ├── icons/                  # icon16 / icon48 / icon128
+│   └── LICENSE                 # Apache License 2.0
+├── Rastyar-Firefox-Base/       ← Firefox build — same tree, three deltas (below)
+├── README.md                   ← this file (English)
+├── README.FA.md                ← its Persian twin
+├── PREVIEW.png                 ← hero image — popup, light & dark
+├── POPUP-PREVIEW-DARK.png      ← popup in dark theme
+├── POPUP-PREVIEW-LIGHT.png     ← popup in light theme
+├── LICENSE                     ← Apache License 2.0
+└── SECURITY.md                 ← security policy & legal disclaimer
 ```
 
-The repository root carries `LICENSE` (Apache-2.0), `SECURITY.md`, the preview images and this documentation. The **Firefox build variant** is the same tree with three deliberate deltas: `background.scripts` (an event page) instead of `background.service_worker`, an `importScripts()` guard in `background.js`, and `browser_specific_settings.gecko` (id `rastyar@polaris-void.github.io`, Firefox 142+, zero-data-collection declaration). Everything else — engine, modules, popup, fonts — is byte-identical between the two releases.
+The **Firefox build** is the same tree with three deliberate deltas: `background.scripts` (an event page) instead of `background.service_worker`, an `importScripts()` guard in `background.js`, and `browser_specific_settings.gecko` (id `rastyar@polaris-void.github.io`, Firefox 142+, zero-data-collection declaration). Everything else — engine, modules, popup, fonts — is shared between the two builds.
 
 ## Privacy & permissions
 
 Rastyar makes **no network requests** and collects no data. Settings and per-site choices live in `chrome.storage.sync` and stay synced with your signed-in browser profile (a Firefox Account on Firefox).
 
-| Permission | Why it's needed |
-| :--- | :--- |
-| `storage` | storing settings and the per-site memory |
-| `activeTab` | talking to the current tab while using the popup |
-| `scripting` | on-demand injection into tabs opened before install/reload |
-| Content script on `<all_urls>` | aligning text on every page — everything runs locally |
+<table width="100%">
+<thead><tr><th align="left">Permission</th><th align="left">Why it's needed</th></tr></thead>
+<tbody>
+<tr><td align="left"><code>storage</code></td><td align="left">storing settings and the per-site memory</td></tr>
+<tr><td align="left"><code>activeTab</code></td><td align="left">talking to the current tab while using the popup</td></tr>
+<tr><td align="left"><code>scripting</code></td><td align="left">on-demand injection into tabs opened before install/reload</td></tr>
+<tr><td align="left">Content script on <code>&lt;all_urls&gt;</code></td><td align="left">aligning text on every page — everything runs locally</td></tr>
+</tbody></table>
 
 Firefox specifics: the Firefox build declares **no host permissions at all** — the content-script match pattern is the only page access, granted at install; and its manifest carries Firefox's built-in **zero-data-collection declaration** (`data_collection_permissions: none`), which also sets the 142 minimum version.
+
+*(The badges at the top of this README are images served by shields.io when you read it on GitHub; the extension itself loads nothing.)*
 
 ## Requirements
 
 - **Chromium-based:** Chrome/Edge/Brave/Vivaldi/Opera **111 or newer** (declared in the manifest) — Manifest V3
-- **Firefox:** **142 or newer**, desktop or Android — Manifest V3 event-page background
+- **Firefox:** **142 or newer** — Manifest V3 event-page background
 - Nothing else — no build, no dependencies, no account
 
 ## FAQ
@@ -244,7 +287,7 @@ Firefox specifics: the Firefox build declares **no host permissions at all** —
 No. It only adds/removes classes, in rare cases writes one verified inline style, and creates a local `<style>` for fonts. Nothing ever leaves your browser.
 
 **Does it change the page's direction or move chat bubbles?**
-Never — with one deliberate exception: on its homepage and AI Mode views Google flips the document (`dir="rtl"`) **only** while the query is Persian, restoring the original attribute verbatim otherwise. A plain results page never flips at all — it is re-anchored with margins and row order alone, so even there no box can ever move: the logo, the search bar and the account/apps/share cluster stay pixel-exact where Google drew them. Everywhere else the engine only writes `text-align`; `direction` is never written — so no box, flex row, table column or message bubble can ever move. Correct reading order inside the paragraph comes from `unicode-bidi: plaintext` (the same logic as `dir="auto"`).
+The paragraph engine never does — it only writes `text-align`; `direction` is never written, so no box, flex row, table column or message bubble can ever move. Correct reading order inside the paragraph comes from `unicode-bidi: plaintext` (the same logic as `dir="auto"`). The one deliberate exception is Google's own homepage and AI Mode views, where the Google module flips the document (`dir="rtl"`) **only** while the query is Persian, restoring the original attribute verbatim otherwise. A plain results page never flips at all — it is re-anchored with margins and row order alone, so even there the logo, the search bar and the account/apps/share cluster stay pixel-exact where Google drew them.
 
 **Is mic-dictated text right-aligned automatically too?**
 Yes — the focused-field watch sees event-less scripted writes the moment they happen; you never need to type an extra character.
@@ -262,7 +305,7 @@ Exactly the case the anchor handles best: the results' own text votes with the s
 Translated paragraphs are detected and treated exactly like native Persian — including Google Search, which mirrors while translated — and reverting to the original language unwinds everything.
 
 **Does it work on Firefox?**
-Yes — the same feature set ships as a separate Firefox archive. Load it as a temporary add-on (see [Install](#firefox--firefox-for-android)) until it is listed on AMO; on Firefox, settings sync through your Firefox Account.
+Yes — the same feature set ships as a separate Firefox archive in the same release. Load it as a temporary add-on (see [Install](#install-firefox)) until it is listed on AMO; on Firefox, settings sync through your Firefox Account.
 
 **Why does Firefox need version 142?**
 Only because of Firefox's built-in zero-data-collection manifest declaration, which that version introduced — it is a privacy statement, not a functional need. The code itself runs on much older Firefox (Manifest V3 APIs, since 109).
@@ -295,8 +338,8 @@ To report a security vulnerability or unintended behavior, please open a report 
 
 ## Acknowledgements
 
-The bundled typefaces belong to their respective authors and ship under the SIL Open Font License 1.1 — the complete license texts live in [Rastyar/fonts/LICENSES.txt](Rastyar/fonts/LICENSES.txt). **Vazirmatn** (the default) and eight other families are by [Saber Rastikerdar](https://github.com/rastikerdar); **Estedad** and **Mikhak** by [Amin Abedi](https://github.com/aminabedi68); Nastaliq and Naskh come from Google's Noto family; **IBM Plex Sans Arabic** from IBM; and **Amiri** and **Markazi Text** from their own open-source projects.
+The bundled typefaces belong to their respective authors and ship under the SIL Open Font License 1.1 — the complete license texts, with each family's copyright and source, live in [Rastyar-Chromium-Base/fonts/LICENSES.txt](Rastyar-Chromium-Base/fonts/LICENSES.txt). **Vazirmatn** (the default) is by [Saber Rastikerdar](https://github.com/rastikerdar).
 
 ## License
 
-Code and documentation are released under the [Apache License 2.0](LICENSE). The bundled font files are distributed under the SIL Open Font License 1.1 — see [Rastyar/fonts/LICENSES.txt](Rastyar/fonts/LICENSES.txt).
+Code and documentation are released under the [Apache License 2.0](LICENSE). The bundled font files are distributed under the SIL Open Font License 1.1 — see [Rastyar-Chromium-Base/fonts/LICENSES.txt](Rastyar-Chromium-Base/fonts/LICENSES.txt).
