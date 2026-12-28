@@ -1,6 +1,6 @@
 <div dir="rtl" align="center">
 
-<img src="PREVIEW.png" alt="راستیار — پاپ‌آپ افزونه در تم روشن و تیره" width="100%">
+<img src="PREVIEW.FA.png" alt="راستیار — پاپ‌آپ افزونه در تم روشن و تیره" width="100%">
 
 <div dir="ltr" align="center">
 
@@ -30,6 +30,17 @@
 ---
 
 «راستیار» = راست + یار — همراهِ ترازِ متنِ فارسی در وب.
+
+
+<div dir="rtl">
+
+## حالت تیره و روشن
+
+هر دو تم، کنار هم — انتخاب با شماست و ماندگار می‌ماند.
+
+</div>
+
+<p align="center"><img src="PREVIEW-THEMES.FA.png" alt="حالت تیره و روشن" width="100%"></p>
 
 ## چرا راست‌چینِ سراسری نه؟
 

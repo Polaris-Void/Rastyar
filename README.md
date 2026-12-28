@@ -27,6 +27,13 @@ Persian paragraphs become right-aligned, paragraph by paragraph, on every websit
 
 "Rastyar" = راست (right) + یار (companion).
 
+
+## Dark & light
+
+Both themes, side by side — your choice, remembered.
+
+<p align="center"><img src="PREVIEW-THEMES.png" alt="Dark and light themes" width="100%"></p>
+
 ## Why not flip the whole page?
 
 Persian text in a left-aligned page hangs from the wrong edge, and mixed Persian/English paragraphs become unreadable. But right-aligning the whole page (flipping `direction`) breaks everything designed for LTR: flex rows reorder, table columns swap, chat bubbles jump to the other side.
