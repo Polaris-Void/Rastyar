@@ -13,11 +13,8 @@
 // Ordinary SPA churn never triggers it: structural edits alone do not
 // count, only mass in-place text rewrites do.
 (() => {
-  // Re-injection from the popup must not register a second listener.
-  if (window.__rastyarTranslateLoaded) return;
   const ENG = globalThis.RASTYAR_ENGINE; // published by content.js
   if (!ENG) return;
-  window.__rastyarTranslateLoaded = true;
 
   const BURST_WINDOW_MS = 1200;
   const BURST_CHAR_DATA = 30; // in-place text rewrites = translation signature
