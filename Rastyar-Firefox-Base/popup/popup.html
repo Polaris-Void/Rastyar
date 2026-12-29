@@ -14,18 +14,13 @@
     <div class="aurora a2" aria-hidden="true"></div>
     <div class="aurora a3" aria-hidden="true"></div>
 
-    <!-- Floating doodles -->
-    <span class="floaty f1" aria-hidden="true">«»</span>
-    <span class="floaty f2" aria-hidden="true">¶</span>
-    <span class="floaty f3" aria-hidden="true">؟</span>
-    <span class="floaty f4" aria-hidden="true">؛</span>
-    <span class="floaty f5" aria-hidden="true">§</span>
 
     <div class="popup-scroll" id="popup-scroll">
       <div class="popup-inner">
 
         <!-- Header -->
         <header class="header">
+          <div class="brand-wrap">
           <div class="brand">
             <div class="logo-mark" aria-hidden="true">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
@@ -42,18 +37,11 @@
                 </defs>
               </svg>
             </div>
-            <div class="brand-text">
-              <h1 class="title">راستیار</h1>
-              <p class="subtitle" id="page-domain">در حال بررسی صفحه…</p>
-            </div>
+            <h1 class="title">راستیار</h1>
           </div>
-          <div class="header-actions">
-            <button type="button" class="icon-btn" id="github-link" aria-label="صفحهٔ گیت‌هاب پروژه" title="صفحهٔ گیت‌هاب پروژه">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
-              </svg>
-            </button>
-            <button type="button" class="icon-btn" id="theme-toggle" aria-label="تغییر تم" title="تغییر تم">
+          <div class="site-name" id="page-domain" dir="ltr" title="">…</div>
+          </div>
+          <button type="button" class="icon-btn header-theme" id="theme-toggle" aria-label="تغییر تم" title="تغییر تم">
             <svg class="icon-auto" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="9"/>
               <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"/>
@@ -66,34 +54,38 @@
               <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l2.83 2.83M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l2.83-2.83"/>
             </svg>
           </button>
-          </div>
+        <button type="button" class="icon-btn header-github" id="github-btn" aria-label="صفحهٔ پروژه" title="صفحهٔ پروژه">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          </button>
         </header>
 
         <div id="unsupported-notice" class="notice hidden">
           این صفحه سیستمی است و افزونه روی آن اجرا نمی‌شود.
         </div>
 
-        <!-- 1. سوییچ‌ها — هر قابلیت، یک کلید همگانی و یک کلید اختصاصی برای همین سایت -->
-        <section class="card card-accent" id="site-card">
+        <!-- 1. سوییچ‌ها — هر قابلیت: یک کلید برای همهٔ سایت‌ها، یک کلید برای همین سایت.
+             کلید سایت اگر با همگانی یکی شود، استثنا پاک می‌شود و سایت از همگانی پیروی می‌کند. -->
+        <section class="card" id="site-card">
           <div class="matrix">
             <div class="card-kicker matrix-head" aria-hidden="true">
               <div class="kicker-title">
                 <span class="kicker-text">تنظیمات سایت</span>
               </div>
-              <span class="matrix-col">همیشه فعال</span>
-              <span class="matrix-col">در این سایت</span>
+              <span class="matrix-col">این سایت</span>
+              <span class="matrix-col">همهٔ سایت‌ها</span>
             </div>
 
             <div class="matrix-row">
               <div class="matrix-label">
                 <span class="card-label">راست‌چین هوشمند</span>
+                <span class="exc-pill is-hidden" id="exc-rtl">استثنا</span>
               </div>
-              <label class="switch" aria-label="راست‌چین همیشه فعال">
-                <input type="checkbox" id="toggle-always-rtl" />
-                <span class="slider"><span class="knob"></span></span>
-              </label>
               <label class="switch" aria-label="راست‌چین در این سایت">
                 <input type="checkbox" id="toggle-site-rtl" />
+                <span class="slider"><span class="knob"></span></span>
+              </label>
+              <label class="switch" aria-label="راست‌چین در همهٔ سایت‌ها">
+                <input type="checkbox" id="toggle-always-rtl" />
                 <span class="slider"><span class="knob"></span></span>
               </label>
             </div>
@@ -101,88 +93,68 @@
             <div class="matrix-row">
               <div class="matrix-label">
                 <span class="card-label">فونت فارسی</span>
+                <span class="exc-pill is-hidden" id="exc-font">استثنا</span>
               </div>
-              <label class="switch" aria-label="فونت همیشه فعال">
-                <input type="checkbox" id="toggle-always-font" />
-                <span class="slider"><span class="knob"></span></span>
-              </label>
               <label class="switch" aria-label="فونت در این سایت">
                 <input type="checkbox" id="toggle-site-font" />
                 <span class="slider"><span class="knob"></span></span>
               </label>
+              <label class="switch" aria-label="فونت در همهٔ سایت‌ها">
+                <input type="checkbox" id="toggle-always-font" />
+                <span class="slider"><span class="knob"></span></span>
+              </label>
             </div>
           </div>
-          <p class="card-hint matrix-hint" id="site-host-hint">—</p>
+          <div class="page-status">
+            <span class="page-status-text" id="page-status">در حال بررسی صفحه…</span>
+            <button type="button" class="mini-btn is-hidden" id="reset-site">حذف استثناها</button>
+          </div>
         </section>
 
-        <!-- 2. فونت — دو سطح: انتخاب همین سایت / پیش‌فرض همهٔ سایت‌ها -->
+        <!-- 2. فونت — دو سطح روشن: «فونت پیش‌فرض» (راست) فونت همهٔ
+             سایت‌هاست و در تب «فونت این سایت» (چپ) همان فونت اعمال‌شده
+             دیده می‌شود؛ انتخاب فونت دیگر در تب این سایت استثنای همان
+             سایت است و انتخاب دوبارهٔ پیش‌فرض استثنا را پاک می‌کند. -->
         <section class="card" id="font-card">
           <div class="section-head">
-            <div class="seg" role="tablist" aria-label="حوزهٔ فونت">
-              <button type="button" class="seg-btn is-active" id="font-tab-site" role="tab" aria-selected="true">فونت</button>
-              <button type="button" class="seg-btn" id="font-tab-default" role="tab" aria-selected="false">فونت پیش‌فرض</button>
-            </div>
-            <span class="head-pill">۱۵ فونت آفلاین</span>
+            <h2 class="section-title">فونت</h2>
+            <span class="head-pill">۱۲ فونت آفلاین</span>
           </div>
-          <div class="font-grid" id="font-grid-site">
-            <button type="button" class="chip chip-inherit" data-font="inherit">پیش‌فرض</button>
-            <button type="button" class="chip" data-font="vazirmatn">وزیرمتن</button>
-            <button type="button" class="chip" data-font="vazir">وزیر</button>
-            <button type="button" class="chip" data-font="sahel">ساحل</button>
-            <button type="button" class="chip" data-font="samim">صمیم</button>
-            <button type="button" class="chip" data-font="shabnam">شبنم</button>
-            <button type="button" class="chip" data-font="tanha">تنها</button>
-            <button type="button" class="chip" data-font="gandom">گندم</button>
-            <button type="button" class="chip" data-font="parastoo">پرستو</button>
-            <button type="button" class="chip" data-font="estedad">استعداد</button>
-            <button type="button" class="chip" data-font="mikhak">میخک</button>
-            <button type="button" class="chip chip-calligraphy" data-font="nastaliq">نستعلیق</button>
-            <button type="button" class="chip" data-font="plex">پلکس</button>
-            <button type="button" class="chip" data-font="notonaskh">نوتو نسخ</button>
-            <button type="button" class="chip" data-font="markazi">مرکزی</button>
-            <button type="button" class="chip" data-font="amiri">امیری</button>
+          <div class="seg font-tabs" role="tablist" aria-label="سطح انتخاب فونت">
+            <button type="button" class="seg-btn is-active" id="font-tab-default" role="tab" aria-selected="true">فونت پیش‌فرض</button>
+            <button type="button" class="seg-btn" id="font-tab-site" role="tab" aria-selected="false">فونت این سایت</button>
           </div>
-          <div class="font-grid is-hidden" id="font-grid-default">
-            <button type="button" class="chip" data-font="vazirmatn">وزیرمتن</button>
-            <button type="button" class="chip" data-font="vazir">وزیر</button>
-            <button type="button" class="chip" data-font="sahel">ساحل</button>
-            <button type="button" class="chip" data-font="samim">صمیم</button>
-            <button type="button" class="chip" data-font="shabnam">شبنم</button>
-            <button type="button" class="chip" data-font="tanha">تنها</button>
-            <button type="button" class="chip" data-font="gandom">گندم</button>
-            <button type="button" class="chip" data-font="parastoo">پرستو</button>
-            <button type="button" class="chip" data-font="estedad">استعداد</button>
-            <button type="button" class="chip" data-font="mikhak">میخک</button>
-            <button type="button" class="chip chip-calligraphy" data-font="nastaliq">نستعلیق</button>
-            <button type="button" class="chip" data-font="plex">پلکس</button>
-            <button type="button" class="chip" data-font="notonaskh">نوتو نسخ</button>
-            <button type="button" class="chip" data-font="markazi">مرکزی</button>
-            <button type="button" class="chip" data-font="amiri">امیری</button>
-          </div>
-          <p class="card-hint font-hint" id="font-hint">—</p>
+          <div class="font-grid" id="font-grid"></div>
+          <p class="font-hint" id="font-hint">—</p>
         </section>
 
-        <!-- 3. انیمیشن راست‌چین‌سازی -->
-        <section class="card">
+        <!-- 3. خوانایی و نمایش — تنظیم‌های همگانی -->
+        <section class="card card-display">
           <div class="section-head">
-            <span class="card-label">انیمیشن راست‌چین‌سازی</span>
+            <h2 class="section-title">خوانایی و نمایش</h2>
+            <span class="head-pill">همهٔ سایت‌ها</span>
           </div>
-          <div class="anim-grid" id="anim-grid">
-            <button type="button" class="chip" data-anim="fade">آرامش</button>
-            <button type="button" class="chip" data-anim="blur">شفافیت</button>
-            <button type="button" class="chip" data-anim="wave">موج</button>
-            <button type="button" class="chip" data-anim="glitch">تکان</button>
-            <button type="button" class="chip" data-anim="slide">لغزش</button>
-            <button type="button" class="chip" data-anim="none">بدون جلوه</button>
+          <div class="scope-row">
+            <span class="scope-label">محدودهٔ فونت — همهٔ سایت‌ها</span>
+            <div class="seg seg-sm" role="group" aria-label="حوزهٔ اعمال فونت">
+              <button type="button" class="seg-btn is-active" id="font-scope-persian">فقط متن فارسی</button>
+              <button type="button" class="seg-btn" id="font-scope-page">همهٔ صفحه</button>
+            </div>
           </div>
-        </section>
-
-        <!-- 4. میانبر کیبورد -->
-        <section class="card card-shortcut">
+          <div class="display-row">
+            <span class="card-label">جلوهٔ راست‌چین‌شدن</span>
+            <div class="anim-grid" id="anim-grid">
+              <button type="button" class="chip" data-anim="blur">شفافیت</button>
+              <button type="button" class="chip" data-anim="fade">آرامش</button>
+              <button type="button" class="chip" data-anim="slide">لغزش</button>
+              <button type="button" class="chip" data-anim="none">بدون جلوه</button>
+            </div>
+          </div>
+          <div class="shortcut-row">
           <button type="button" class="shortcut-box" id="shortcut-box">
             <span class="shortcut-label">
-              <span class="shortcut-title">میان‌بر کیبورد صفحه</span>
-              <span class="shortcut-hint" id="shortcut-hint">برای تغییر کلیک کنید</span>
+              <span class="shortcut-title">میان‌بر کیبورد</span>
+              <span class="shortcut-hint" id="shortcut-hint">تعریف همگانی؛ اثر روی این سایت</span>
             </span>
             <kbd class="shortcut-kbd" id="shortcut-display" dir="ltr">Alt + R</kbd>
           </button>
@@ -192,6 +164,7 @@
               <path d="M3 3v5h5"/>
             </svg>
           </button>
+          </div>
         </section>
 
       </div><!-- /popup-inner -->

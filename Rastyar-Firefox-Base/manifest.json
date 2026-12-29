@@ -1,13 +1,13 @@
 {
   "manifest_version": 3,
   "name": "راستیار",
-  "version": "5",
-  "description": "راست‌چینِ پاراگراف‌به‌پاراگرافِ فارسی در هر سایت؛ چیدمان دست‌نخورده؛ ۱۵ فونت فارسی آفلاین؛ تنظیم هر سایت؛ Alt+R؛ بدون داده‌برداری",
+  "version": "6",
+  "description": "جهت راست‌به‌چپ واقعی برای هر متن فارسی، پاراگراف‌به‌پاراگراف؛ وسط‌چین وسط می‌ماند؛ ۱۲ فونت فارسی آفلاین؛ تنظیم هر سایت؛ Alt+R؛ بدون داده‌برداری",
   "homepage_url": "https://github.com/Polaris-Void/Rastyar",
   "browser_specific_settings": {
     "gecko": {
       "id": "rastyar@polaris-void.github.io",
-      "strict_min_version": "142.0",
+      "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": [
           "none"
@@ -50,12 +50,10 @@
         "shared/fonts.js",
         "shared/settings.js",
         "content/content.js",
-        "content/translate.js",
-        "content/google.js"
+        "content/translate.js"
       ],
       "css": [
-        "content/content.css",
-        "content/google.css"
+        "content/content.css"
       ],
       "run_at": "document_start",
       "all_frames": true,

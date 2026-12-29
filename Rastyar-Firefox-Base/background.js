@@ -3,7 +3,6 @@
 //    running on a page, "ف" (gold) when only the Persian font is active.
 // 2) Migrates legacy storage ("on"/"off" per-site strings, "mode" key)
 //    into the current multi-level model — once, on install and on startup.
-//
 // Firefox runs MV3 background scripts as an event page: shared/fonts.js and
 // shared/settings.js are listed before this file in manifest background.scripts
 // and share this global scope. importScripts() is a service-worker-only
@@ -22,50 +21,68 @@ function setBadge(tabId, state) {
   const rtlOn = Boolean(state && state.enabled);
   const fontOn = Boolean(state && state.fontEnabled);
   const text = rtlOn ? ON_BADGE.text : fontOn ? FONT_BADGE.text : "";
-  chrome.action.setBadgeText({ tabId, text });
+  Promise.resolve(chrome.action.setBadgeText({ tabId, text })).catch(() => {});
   if (text) {
-    chrome.action.setBadgeBackgroundColor({
-      tabId,
-      color: rtlOn ? ON_BADGE.color : FONT_BADGE.color
-    });
-    chrome.action.setBadgeTextColor?.({ tabId, color: "#ffffff" });
+    Promise.resolve(
+      chrome.action.setBadgeBackgroundColor({
+        tabId,
+        color: rtlOn ? ON_BADGE.color : FONT_BADGE.color
+      })
+    ).catch(() => {});
+    Promise.resolve(chrome.action.setBadgeTextColor?.({ tabId, color: "#ffffff" })).catch(() => {});
   }
 }
 
 // Legacy → current: siteStates values "on"/"off" become { rtl: true/false },
-// "www." prefixes are stripped, the obsolete "mode" key is removed, and
-// the old global { family, skipIcons, skipCode } font object becomes a
-// plain default-family key (icon-font and code-block protection are now
-// permanent engine behaviour, so those two flags are retired).
+// "www." prefixes are stripped, retired effects fold into their surviving
+// sibling, and every retired key is removed — "mode" and the old global
+// "font" object (the old «بدون تغییر» choice still lands as
+// fontsEnabled=false). A stored defaultFont is a real setting now: a
+// valid one is kept, an unknown one falls back to Vazirmatn. Per-site
+// family exceptions naming the effective default or a retired family
+// are dropped as redundant.
 function migrate() {
   try {
-    chrome.storage.sync.get(["siteStates", "mode", "font", "defaultFont"], (res) => {
+    chrome.storage.sync.get(["siteStates", "mode", "font", "defaultFont", "animation", "lineHeight"], (res) => {
       if (chrome.runtime.lastError || !res) return;
-      if (res.mode !== undefined) {
-        chrome.storage.sync.remove("mode");
+      const patch = {};
+      const remove = [];
+      if (res.mode !== undefined) remove.push("mode");
+      // Line-height is fully automatic now (smart leading database);
+      // the retired manual setting is dropped.
+      if (res.lineHeight !== undefined) remove.push("lineHeight");
+      const catalog0 = globalThis.RASTYAR_FONTS && globalThis.RASTYAR_FONTS.FONTS;
+      const effectiveDefault = RS.normalizeDefaultFont(res.defaultFont, catalog0);
+      if (res.defaultFont !== undefined && res.defaultFont !== effectiveDefault) {
+        patch.defaultFont = effectiveDefault;
       }
-      if (res.siteStates !== undefined) {
-        const normalized = RS.normalizeSiteStates(res.siteStates);
-        if (JSON.stringify(normalized) !== JSON.stringify(res.siteStates)) {
-          chrome.storage.sync.set({ siteStates: normalized });
-        }
-      }
-      if (res.defaultFont === undefined && res.font && typeof res.font === "object") {
-        const catalog = globalThis.RASTYAR_FONTS && globalThis.RASTYAR_FONTS.FONTS;
-        const fam = res.font.family;
-        const patch = {};
-        if (typeof fam === "string" && fam !== "none" && catalog && catalog[fam]) {
-          patch.defaultFont = fam;
-        }
-        if (fam === "none") {
+      if (res.font !== undefined) {
+        remove.push("font");
+        if (res.font && typeof res.font === "object" && res.font.family === "none") {
           patch.fontsEnabled = false; // legacy «بدون تغییر» meant "no font anywhere"
         }
-        chrome.storage.sync.set(patch, () => {
-          if (!chrome.runtime.lastError) chrome.storage.sync.remove("font");
-        });
-      } else if (res.defaultFont !== undefined && res.font !== undefined) {
-        chrome.storage.sync.remove("font");
       }
+      if (res.siteStates !== undefined) {
+        const catalog = globalThis.RASTYAR_FONTS && globalThis.RASTYAR_FONTS.FONTS;
+        const normalized = RS.normalizeSiteStates(res.siteStates);
+        for (const host of Object.keys(normalized)) {
+          const entry = normalized[host];
+          if ("fontFamily" in entry &&
+              (entry.fontFamily === effectiveDefault ||
+               !(catalog && catalog[entry.fontFamily]))) {
+            delete entry.fontFamily;
+          }
+          if (Object.keys(entry).length === 0) delete normalized[host];
+        }
+        if (JSON.stringify(normalized) !== JSON.stringify(res.siteStates)) {
+          patch.siteStates = normalized;
+        }
+      }
+      if (res.animation !== undefined && RS.normalizeAnimation(res.animation) !== res.animation) {
+        patch.animation = RS.normalizeAnimation(res.animation);
+      }
+      if (Object.keys(patch).length > 0) chrome.storage.sync.set(patch);
+      if (remove.length > 0) chrome.storage.sync.remove(remove);
     });
   } catch {
     // Storage unavailable (restricted context) — content/popup also normalize

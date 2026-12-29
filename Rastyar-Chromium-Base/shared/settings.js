@@ -2,11 +2,15 @@
 // imported by the service worker).
 //
 // Two independent feature axes, each with a global master and per-site
-// overrides — and the font family itself resolves on two levels too:
+// overrides. The font family has exactly one rule:
 //
 //   direction ("rtl")  : alwaysOn           ↼ siteStates[host].rtl
 //   fonts     ("font") : fontsEnabled       ↼ siteStates[host].font
 //   family             : defaultFont        ↼ siteStates[host].fontFamily
+//
+// Vazirmatn is the initial default family. The user may pick another
+// defaultFont for every site; a stored per-site fontFamily is an
+// exception that always wins over that default.
 //
 // A per-site value is an explicit exception that wins over the global
 // value (it survives global toggles); an absent value means "follow the
@@ -16,12 +20,13 @@
   const DEFAULTS = Object.freeze({
     alwaysOn: true,            // smart RTL engine on every site
     fontsEnabled: true,        // Persian font on every site
-    defaultFont: "vazirmatn",  // family for every site without its own pick
-    animation: "blur"
+    fontScope: "persian",      // "persian" (only Persian text) | "page" (whole page)
+    animation: "blur",
+    defaultFont: "vazirmatn"  // family for every site without an exception
   });
 
-  // The family every resolution chain falls back to.
-  const DEFAULT_FAMILY = DEFAULTS.defaultFont;
+  // The initial default family, until the user picks another one.
+  const DEFAULT_FAMILY = "vazirmatn";
 
   // "www.example.com" and "example.com" are the same site to the user.
   function siteKey(hostname) {
@@ -74,13 +79,31 @@
     return typeof o === "boolean" ? o : Boolean(fontsEnabled);
   }
 
-  // Effective family for one site: an explicit per-site pick wins, else the
-  // global default. The caller validates the result against the font
-  // catalog (content.js and popup.js both know it).
-  function effectiveFontFamily(siteStates, host, defaultFont) {
+  // Retired effects fold into their nearest surviving sibling, so a v5
+  // profile upgrades without ever landing on an unknown animation.
+  function normalizeAnimation(value) {
+    if (value === "wave") return "fade";
+    if (value === "glitch") return "blur";
+    return ["fade", "blur", "slide", "none"].includes(value) ? value : DEFAULTS.animation;
+  }
+
+  // Unknown/retired default families degrade to Vazirmatn. The catalog
+  // check itself lives with the caller, which owns the font list.
+  function normalizeDefaultFont(value, catalog) {
+    return typeof value === "string" && value && (!catalog || catalog[value])
+      ? value
+      : DEFAULT_FAMILY;
+  }
+
+  // Effective family for one site: its exception, else the default.
+  function effectiveFamily(siteStates, host, defaultFont, catalog) {
     const pick = siteOverride(siteStates, host).fontFamily;
-    if (typeof pick === "string" && pick) return pick;
-    return typeof defaultFont === "string" && defaultFont ? defaultFont : DEFAULT_FAMILY;
+    if (typeof pick === "string" && pick && (!catalog || catalog[pick])) return pick;
+    return normalizeDefaultFont(defaultFont, catalog);
+  }
+
+  function normalizeFontScope(value) {
+    return value === "page" ? "page" : "persian";
   }
 
   globalThis.RASTYAR_SETTINGS = Object.freeze({
@@ -91,6 +114,9 @@
     siteOverride,
     effectiveRtl,
     effectiveFont,
-    effectiveFontFamily
+    normalizeAnimation,
+    normalizeDefaultFont,
+    effectiveFamily,
+    normalizeFontScope
   });
 })();
