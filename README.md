@@ -17,7 +17,7 @@
 [![بدون وابستگی](https://img.shields.io/badge/dependencies-0-2ea44f)](#how-fa)
 [![مجوز آپاچی ۲](https://img.shields.io/badge/license-Apache--2.0-blue)](#license-fa)
 
-**⬇ [دانلود برای کرومیوم (نسخهٔ ۶)](https://github.com/Polaris-Void/Rastyar/releases/download/v6/Rastyar-Chromium-Base.zip)** · **⬇ [دانلود برای فایرفاکس (نسخهٔ ۶)](https://github.com/Polaris-Void/Rastyar/releases/download/v6/Rastyar-Firefox-Base.zip)** · [نصب](#install-fa) · [ویژگی‌ها](#features-fa) · [فونت‌ها](#fonts-fa)
+**⬇ [دانلود برای کرومیوم (نسخهٔ ۶)](https://github.com/Polaris-Void/Rastyar/releases/download/V6/Rastyar-Chromium-Base.zip)** · **⬇ [دانلود برای فایرفاکس (نسخهٔ ۶)](https://github.com/Polaris-Void/Rastyar/releases/download/V6/Rastyar-Firefox-Base.zip)** · [نصب](#install-fa) · [ویژگی‌ها](#features-fa) · [فونت‌ها](#fonts-fa)
 
 </div>
 
@@ -82,13 +82,13 @@
 
 ### کرومیوم — کروم، اج، بریو، ویوالدی، اپرا
 
-۱. فایل [`Rastyar-Chromium-Base.zip`](https://github.com/Polaris-Void/Rastyar/releases/download/v6/Rastyar-Chromium-Base.zip) را دانلود و از حالت فشرده خارج کنید.
+۱. فایل [`Rastyar-Chromium-Base.zip`](https://github.com/Polaris-Void/Rastyar/releases/download/V6/Rastyar-Chromium-Base.zip) را دانلود و از حالت فشرده خارج کنید.
 ۲. نشانی `chrome://extensions` را باز کنید و **Developer mode** را روشن کنید.
 ۳. گزینهٔ **Load unpacked** را بزنید و پوشهٔ `Rastyar-Chromium-Base` را انتخاب کنید.
 
 ### فایرفاکس
 
-۱. فایل [`Rastyar-Firefox-Base.zip`](https://github.com/Polaris-Void/Rastyar/releases/download/v6/Rastyar-Firefox-Base.zip) را دانلود و از حالت فشرده خارج کنید.
+۱. فایل [`Rastyar-Firefox-Base.zip`](https://github.com/Polaris-Void/Rastyar/releases/download/V6/Rastyar-Firefox-Base.zip) را دانلود و از حالت فشرده خارج کنید.
 ۲. نشانی `about:debugging#/runtime/this-firefox` را باز کنید.
 ۳. گزینهٔ **Load Temporary Add-on** را بزنید و فایل `manifest.json` داخل پوشهٔ `Rastyar-Firefox-Base` را انتخاب کنید.
 
