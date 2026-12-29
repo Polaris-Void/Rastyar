@@ -7,7 +7,7 @@ const DEFAULT_SHORTCUT = {
   metaKey: false
 };
 
-const DEFAULT_ANIMATION = "fade";
+const DEFAULT_ANIMATION = "blur";
 
 const RS = globalThis.RASTYAR_SETTINGS;
 const FONT_CATALOG = (globalThis.RASTYAR_FONTS && globalThis.RASTYAR_FONTS.FONTS) || {};
@@ -15,7 +15,7 @@ const FALLBACK_FAMILY = (RS && RS.DEFAULT_FAMILY) || "vazirmatn";
 
 // A family key is usable only when the bundled catalog knows it.
 function isKnownFamily(key) {
-  return typeof key === "string" && key in FONT_CATALOG;
+  return typeof key === "string" && Object.prototype.hasOwnProperty.call(FONT_CATALOG, key);
 }
 
 function fontLabel(key) {
@@ -30,7 +30,7 @@ const MODIFIER_CODES = new Set([
   "MetaLeft", "MetaRight"
 ]);
 
-const SETTINGS_KEYS = ["alwaysOn", "fontsEnabled", "fontScope", "animation", "shortcut", "theme", "siteStates", "defaultFont"];
+const SETTINGS_KEYS = ["alwaysOn", "fontsEnabled", "animation", "shortcut", "theme", "siteStates", "defaultFont"];
 
 // Default theme is dark; user can cycle dark → light → auto.
 const THEME_CYCLE = ["dark", "light", "auto"];
@@ -58,8 +58,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   const fontTabSite = document.getElementById("font-tab-site");
   const fontTabDefault = document.getElementById("font-tab-default");
   const githubBtn = document.getElementById("github-btn");
-  const fontScopePersianBtn = document.getElementById("font-scope-persian");
-  const fontScopePageBtn = document.getElementById("font-scope-page");
   const pageStatus = document.getElementById("page-status");
   const resetSiteBtn = document.getElementById("reset-site");
   const excRtl = document.getElementById("exc-rtl");
@@ -103,7 +101,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   let liveEnabled = null;      // live direction state reported by the page
   let liveFontEnabled = null;   // live font state reported by the page
   let pageCount = null;        // Persian texts corrected on this page
-  let fontScope = "persian";
   let defaultFont = FALLBACK_FAMILY;
   let fontTab = "default"; // opens on the default-font tab
   let storedShortcutDisplay = DEFAULT_SHORTCUT.display;
@@ -130,7 +127,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const current = document.documentElement.dataset.themeMode || DEFAULT_THEME;
     const next = THEME_CYCLE[(THEME_CYCLE.indexOf(current) + 1) % THEME_CYCLE.length];
     applyThemeMode(next);
-    await safeSet({ theme: next });
+    if (!(await safeSet({ theme: next }))) applyThemeMode(current);
   });
 
   // Keep "auto" live while the popup is open
@@ -195,10 +192,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         ? "فونت پیش‌فرض؛ انتخابش استثنای این سایت را پاک می‌کند" : "";
     });
     fontGrid.classList.toggle("is-dim", !usable || (!onDefaultTab && !effFont()));
-    fontScopePersianBtn.classList.toggle("is-active", fontScope === "persian");
-    fontScopePageBtn.classList.toggle("is-active", fontScope === "page");
-    fontScopePersianBtn.setAttribute("aria-pressed", String(fontScope === "persian"));
-    fontScopePageBtn.setAttribute("aria-pressed", String(fontScope === "page"));
     fontHint.textContent = fontHintText();
   }
 
@@ -328,7 +321,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   async function sendTabMessage(tabId, payload) {
     return new Promise((resolve) => {
-      chrome.tabs.sendMessage(tabId, payload, (res) => {
+      chrome.tabs.sendMessage(tabId, payload, { frameId: 0 }, (res) => {
         if (chrome.runtime.lastError || !res) {
           resolve(null);
         } else {
@@ -347,11 +340,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     // tab gets the exact same behaviour a freshly loaded one would have.
     try {
       await chrome.scripting.insertCSS({
-        target: { tabId },
+        target: { tabId, allFrames: true },
         files: ["content/content.css"]
       });
       await chrome.scripting.executeScript({
-        target: { tabId },
+        target: { tabId, allFrames: true },
         files: [
           "shared/fonts.js",
           "shared/settings.js",
@@ -420,9 +413,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   siteStates = RS.normalizeSiteStates(settings.siteStates);
   defaultFont = RS.normalizeDefaultFont(settings.defaultFont, FONT_CATALOG);
 
-  fontScope = RS.normalizeFontScope(settings.fontScope);
   setAnimUI(RS.normalizeAnimation(settings.animation || DEFAULT_ANIMATION));
-  shortcutDisplay.textContent = RS.normalizeShortcut(settings.shortcut).display;
+  shortcutDisplay.textContent =
+    settings.shortcut && typeof settings.shortcut.display === "string" && settings.shortcut.display
+      ? settings.shortcut.display
+      : DEFAULT_SHORTCUT.display;
   storedShortcutDisplay = shortcutDisplay.textContent;
   renderShortcutReset();
   renderFont();
@@ -448,19 +443,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         pageDomain.title = url.hostname || "فایل محلی";
         const stateRes = await ensureContentScriptAndGetState(activeTabId);
         if (!stateRes) {
-          // Firefox MV3 lets the user revoke host access after install;
-          // name that exact cause instead of a generic refusal.
-          let hostAccessRevoked = false;
-          try {
-            hostAccessRevoked =
-              chrome.permissions &&
-              (await chrome.permissions.contains({ origins: ["<all_urls>"] })) === false;
-          } catch { /* permissions API unavailable — generic notice below */ }
-          showNotice(
-            hostAccessRevoked
-              ? "دسترسی افزونه به سایت‌ها لغو شده است؛ از تنظیمات افزونه در مرورگر، دسترسی به همهٔ سایت‌ها را دوباره فعال کنید."
-              : "مرورگر اجازه اجرای افزونه روی این صفحه را نمی‌دهد."
-          );
+          showNotice("مرورگر اجازه اجرای افزونه روی این صفحه را نمی‌دهد.");
         } else {
           pageSupported = true;
           liveEnabled = Boolean(stateRes.enabled);
@@ -483,18 +466,30 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // ── 3. Global switches — every site without an exception follows ──
   alwaysRtlToggle.addEventListener("change", async () => {
+    const previous = alwaysOn;
     alwaysOn = alwaysRtlToggle.checked;
     renderGlobals();
     renderSite(); // per-site switches flip along, unless exempted
-    await safeSet({ alwaysOn });
+    if (!(await safeSet({ alwaysOn }))) {
+      alwaysOn = previous;
+      renderGlobals();
+      renderSite();
+      return;
+    }
     await refreshTab();
   });
 
   alwaysFontToggle.addEventListener("change", async () => {
+    const previous = fontsEnabled;
     fontsEnabled = alwaysFontToggle.checked;
     renderGlobals();
     renderSite();
-    await safeSet({ fontsEnabled });
+    if (!(await safeSet({ fontsEnabled }))) {
+      fontsEnabled = previous;
+      renderGlobals();
+      renderSite();
+      return;
+    }
     await refreshTab();
   });
 
@@ -517,8 +512,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   animButtons.forEach((btn) => {
     btn.addEventListener("click", async () => {
       const anim = btn.dataset.anim;
+      const previous = document.querySelector("#anim-grid .chip.selected")?.dataset.anim;
       setAnimUI(anim);
-      await safeSet({ animation: anim });
+      if (!(await safeSet({ animation: anim })) && previous) setAnimUI(previous);
     });
   });
 
@@ -590,19 +586,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   });
 
-  // Font scope: Persian text only (default) or the whole page.
-  async function setFontScope(scope) {
-    if (fontScope === scope) return;
-    fontScope = scope;
-    renderFont();
-    await safeSet({ fontScope });
-    await refreshTab();
-  }
-  fontScopePersianBtn.addEventListener("click", () => setFontScope("persian"));
-  fontScopePageBtn.addEventListener("click", () => setFontScope("page"));
-
-  // Line-height rhythm for Persian prose.
-
   // Reset this site to follow the global settings exactly.
   resetSiteBtn.addEventListener("click", async () => {
     if (!activeHost) return;
@@ -637,7 +620,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   window.addEventListener("keydown", async (e) => {
-    if (!isRecording) return;
+    if (!isRecording || e.repeat) return;
     e.preventDefault();
     e.stopPropagation();
 
@@ -680,19 +663,21 @@ document.addEventListener("DOMContentLoaded", async () => {
       metaKey: e.metaKey
     };
 
-    shortcutDisplay.textContent = newShortcut.display;
-    storedShortcutDisplay = newShortcut.display;
+    if (await safeSet({ shortcut: newShortcut })) {
+      shortcutDisplay.textContent = newShortcut.display;
+      storedShortcutDisplay = newShortcut.display;
+    }
     renderShortcutReset();
-    await safeSet({ shortcut: newShortcut });
     stopRecording();
   });
 
   resetShortcutBtn.addEventListener("click", async () => {
     stopRecording();
-    shortcutDisplay.textContent = DEFAULT_SHORTCUT.display;
-    storedShortcutDisplay = DEFAULT_SHORTCUT.display;
+    if (await safeSet({ shortcut: DEFAULT_SHORTCUT })) {
+      shortcutDisplay.textContent = DEFAULT_SHORTCUT.display;
+      storedShortcutDisplay = DEFAULT_SHORTCUT.display;
+    }
     renderShortcutReset();
-    await safeSet({ shortcut: DEFAULT_SHORTCUT });
   });
 
   // ── 8. Wheel navigation inside the dedicated scroller only ──
@@ -715,10 +700,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       if ("fontsEnabled" in changes) fontsEnabled = Boolean(changes.fontsEnabled.newValue ?? true);
       if ("siteStates" in changes) siteStates = RS.normalizeSiteStates(changes.siteStates.newValue);
       if ("defaultFont" in changes) defaultFont = RS.normalizeDefaultFont(changes.defaultFont.newValue, FONT_CATALOG);
-      if ("fontScope" in changes) fontScope = RS.normalizeFontScope(changes.fontScope.newValue);
       if ("animation" in changes) setAnimUI(RS.normalizeAnimation(changes.animation.newValue));
-      if ("shortcut" in changes) {
-        storedShortcutDisplay = RS.normalizeShortcut(changes.shortcut.newValue).display;
+      if ("shortcut" in changes && changes.shortcut.newValue) {
+        storedShortcutDisplay = changes.shortcut.newValue.display || DEFAULT_SHORTCUT.display;
         if (!isRecording) shortcutDisplay.textContent = storedShortcutDisplay;
         renderShortcutReset();
       }
@@ -731,7 +715,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (chrome.runtime && chrome.runtime.onMessage) {
     chrome.runtime.onMessage.addListener((message, sender) => {
       if (!message || message.type !== "RASTYAR_STATE") return;
-      if (!sender.tab || sender.tab.id !== activeTabId) return;
+      if (!sender || sender.id !== chrome.runtime.id) return;
+      if (!sender.tab || sender.tab.id !== activeTabId || sender.frameId !== 0) return;
       liveEnabled = Boolean(message.enabled);
       if (message.fontEnabled !== undefined) {
         liveFontEnabled = Boolean(message.fontEnabled);
