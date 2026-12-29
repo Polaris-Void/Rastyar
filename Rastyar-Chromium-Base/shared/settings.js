@@ -20,8 +20,7 @@
   const DEFAULTS = Object.freeze({
     alwaysOn: true,            // smart RTL engine on every site
     fontsEnabled: true,        // Persian font on every site
-    fontScope: "persian",      // "persian" (only Persian text) | "page" (whole page)
-    animation: "fade",
+    animation: "blur",
     defaultFont: "vazirmatn"  // family for every site without an exception
   });
 
@@ -79,12 +78,13 @@
     return typeof o === "boolean" ? o : Boolean(fontsEnabled);
   }
 
-  // Retired effects fold into their nearest surviving sibling, so a v5
-  // profile upgrades without ever landing on an unknown animation.
+  // Six effects; the retired "glitch" folds into its nearest surviving
+  // sibling ("glow"), so an old profile never lands on an unknown value.
   function normalizeAnimation(value) {
-    if (value === "wave") return "fade";
-    if (value === "glitch") return "blur";
-    return ["fade", "blur", "slide", "none"].includes(value) ? value : DEFAULTS.animation;
+    if (value === "glitch") return "glow";
+    return ["blur", "fade", "slide", "wave", "glow", "none"].includes(value)
+      ? value
+      : DEFAULTS.animation;
   }
 
   // Unknown/retired default families degrade to Vazirmatn. The catalog
@@ -102,55 +102,14 @@
     return normalizeDefaultFont(defaultFont, catalog);
   }
 
-  // A stored shortcut is trusted only in the exact shape the popup
-  // records: a KeyboardEvent.code, a short display label and at least
-  // one modifier. Anything else (older/corrupt sync data) falls back
-  // to the default instead of showing "undefined" or a dead shortcut.
-  const DEFAULT_SHORTCUT = Object.freeze({
-    key: "KeyR",
-    display: "Alt + R",
-    altKey: true,
-    ctrlKey: false,
-    shiftKey: false,
-    metaKey: false
-  });
-
-  function normalizeShortcut(value) {
-    if (!value || typeof value !== "object") return { ...DEFAULT_SHORTCUT };
-    const key = typeof value.key === "string" ? value.key : "";
-    const display = typeof value.display === "string" ? value.display.trim() : "";
-    const mods = {
-      altKey: value.altKey === true,
-      ctrlKey: value.ctrlKey === true,
-      shiftKey: value.shiftKey === true,
-      metaKey: value.metaKey === true
-    };
-    if (!/^[A-Za-z0-9]+$/.test(key) || !display || display.length > 40) {
-      return { ...DEFAULT_SHORTCUT };
-    }
-    if (!mods.altKey && !mods.ctrlKey && !mods.shiftKey && !mods.metaKey) {
-      return { ...DEFAULT_SHORTCUT };
-    }
-    return { key, display, ...mods };
-  }
-
-  function normalizeFontScope(value) {
-    return value === "page" ? "page" : "persian";
-  }
-
   globalThis.RASTYAR_SETTINGS = Object.freeze({
-    DEFAULTS,
     DEFAULT_FAMILY,
     siteKey,
     normalizeSiteStates,
-    siteOverride,
     effectiveRtl,
     effectiveFont,
     normalizeAnimation,
     normalizeDefaultFont,
-    effectiveFamily,
-    normalizeFontScope,
-    DEFAULT_SHORTCUT,
-    normalizeShortcut
+    effectiveFamily
   });
 })();
