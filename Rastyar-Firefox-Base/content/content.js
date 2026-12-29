@@ -71,7 +71,7 @@
   let alwaysOn = true;
   let fontsEnabled = true;
   let siteStates = {};
-  let currentAnimation = "blur";
+  let currentAnimation = "fade";
   let fontScope = "persian"; // "persian" = font only on Persian text, "page" = whole page
   let defaultFont = DEFAULT_FAMILY;
   let currentShortcut = {
@@ -87,6 +87,8 @@
   let scanActive = false; // live: the scanner runs (RTL on, or Persian-only font)
   let bodyApplied = false; // the verdict pass has run against a real <body>
   let toastTimer = null;
+  let settingsLoaded = false; // real settings absorbed (font preload gate)
+  let fontPrimedFamily = null; // family already preloaded once
 
   // Leaf blocks — judged by their full text.
   const BLOCK_TAGS = new Set([
@@ -279,14 +281,18 @@
   const NON_TEXT_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE"]);
   const NON_TEXT_SELECTOR = "script, style, noscript, template";
 
+  // Iterative (explicit stack): a pathologically deep DOM must never
+  // overflow the call stack while being judged.
   function visibleText(node) {
     let out = "";
-    for (let i = 0; i < node.childNodes.length; i++) {
-      const child = node.childNodes[i];
+    const stack = [];
+    for (let i = node.childNodes.length - 1; i >= 0; i--) stack.push(node.childNodes[i]);
+    while (stack.length) {
+      const child = stack.pop();
       if (child.nodeType === Node.TEXT_NODE) {
         out += child.nodeValue;
       } else if (child.nodeType === Node.ELEMENT_NODE && !NON_TEXT_TAGS.has(child.tagName)) {
-        out += visibleText(child);
+        for (let i = child.childNodes.length - 1; i >= 0; i--) stack.push(child.childNodes[i]);
       }
     }
     return out;
@@ -296,18 +302,16 @@
   // engine to materialise megabytes of text before it can say "not Persian".
   function cappedVisibleText(node, cap) {
     let out = "";
-    const walk = (n) => {
-      for (let i = 0; i < n.childNodes.length; i++) {
-        if (out.length >= cap) return;
-        const child = n.childNodes[i];
-        if (child.nodeType === Node.TEXT_NODE) {
-          out += child.nodeValue;
-        } else if (child.nodeType === Node.ELEMENT_NODE && !NON_TEXT_TAGS.has(child.tagName)) {
-          walk(child);
-        }
+    const stack = [];
+    for (let i = node.childNodes.length - 1; i >= 0; i--) stack.push(node.childNodes[i]);
+    while (stack.length && out.length < cap) {
+      const child = stack.pop();
+      if (child.nodeType === Node.TEXT_NODE) {
+        out += child.nodeValue;
+      } else if (child.nodeType === Node.ELEMENT_NODE && !NON_TEXT_TAGS.has(child.tagName)) {
+        for (let i = child.childNodes.length - 1; i >= 0; i--) stack.push(child.childNodes[i]);
       }
-    };
-    walk(node);
+    }
     return out;
   }
 
@@ -684,6 +688,7 @@
   // pass (and late storage syncs) apply silently so the first paint is final.
   function applyAll(animate = false) {
     applyFont();
+    maybePrimeFont();
     refreshSmartLeading();
     const nextRtl = rtlActive();
     const nextScan = scanNeeded();
@@ -692,12 +697,41 @@
     }
   }
 
+  // Count corrected blocks everywhere the engine runs: the main
+  // document, every open shadow root it observes, and same-origin
+  // iframes (recursively). Cross-origin frames run their own engine
+  // and stay uncounted — the popup number is then a floor, never a lie.
   function markedCount() {
-    try {
-      return document.querySelectorAll(".rastyar-rtl").length;
-    } catch {
-      return 0;
+    let count = 0;
+    const countIn = (doc, depth) => {
+      try {
+        count += doc.querySelectorAll(".rastyar-rtl").length;
+      } catch {
+        return;
+      }
+      if (depth >= 4) return;
+      let frames;
+      try {
+        frames = doc.querySelectorAll("iframe");
+      } catch {
+        return;
+      }
+      for (const frame of frames) {
+        try {
+          if (frame.contentDocument) countIn(frame.contentDocument, depth + 1);
+        } catch { /* cross-origin frame */ }
+      }
+    };
+    countIn(document, 0);
+    if (typeof shadowObservers !== "undefined") {
+      for (const root of shadowObservers.keys()) {
+        if (!root.isConnected) continue;
+        try {
+          count += root.querySelectorAll(".rastyar-rtl").length;
+        } catch { /* detached root */ }
+      }
     }
+    return count;
   }
 
   function broadcastState() {
@@ -722,7 +756,7 @@
     }
     if (res.animation) currentAnimation = RS.normalizeAnimation(res.animation);
     if (res.fontScope) fontScope = RS.normalizeFontScope(res.fontScope);
-    if (res.shortcut) currentShortcut = res.shortcut;
+    if ("shortcut" in res) currentShortcut = RS.normalizeShortcut(res.shortcut);
     if (res.siteStates !== undefined) siteStates = RS.normalizeSiteStates(res.siteStates);
     if (res.defaultFont !== undefined) {
       defaultFont = RS.normalizeDefaultFont(res.defaultFont, FONT_CATALOG);
@@ -731,6 +765,7 @@
 
   function syncFromStorage(animate = false, done) {
     const apply = () => {
+      settingsLoaded = true;
       applyAll(animate);
       broadcastState();
       if (done) done();
@@ -844,13 +879,30 @@
   //               RTL: pin it to the physical right edge.
   //   "justify" — keep justification; final line hangs right.
   //   null      — centered or already right: preserve exactly.
-  function alignmentVerdict(style) {
+  function alignmentVerdict(style, el) {
     const a = style.textAlign;
     if (a === "left" || a === "-webkit-left") return "right";
     if (a === "justify" || a === "justify-all") return "justify";
     if (a === "start") return style.direction === "rtl" ? null : "right";
     if (a === "end") return "right"; // left in RTL; flips left in LTR once RTL lands
-    if (a === "match-parent") return "right"; // resolved against parent; pin physical
+    if (a === "match-parent") {
+      // match-parent inherits the parent's alignment as the PARENT
+      // resolved it — a centered or right-aligned parent must stay
+      // centered/right, never be forced to the right edge. Walk up
+      // to the first ancestor with a concrete alignment.
+      let node = el ? el.parentElement : null;
+      for (let guard = 0; node && guard < 32; guard++, node = node.parentElement) {
+        let parentStyle;
+        try {
+          parentStyle = window.getComputedStyle(node);
+        } catch {
+          break;
+        }
+        if (parentStyle.textAlign === "match-parent") continue;
+        return alignmentVerdict(parentStyle, node);
+      }
+      return null;
+    }
     return null; // right / center / -webkit-right / -webkit-center / …
   }
 
@@ -979,7 +1031,7 @@
       return { el, align: false, last: false, rtl: true };
     }
 
-    const verdict = alignmentVerdict(style);
+    const verdict = alignmentVerdict(style, el);
     // The block itself must not move: if logical margins/padding would
     // swap sides when direction flips (chat bubbles pinned with
     // margin-inline:auto, search fields padded for an icon), pin the
@@ -1011,6 +1063,7 @@
       removeBlockLayout(el, animate);
       return;
     }
+    maybePrimeFont(true); // a Persian block exists — font may load now
     el.classList.add(MARKER_CLASS);
     el.classList.toggle(RTL_CLASS, action.rtl);
     el.classList.toggle(ALIGN_CLASS, action.align);
@@ -1095,6 +1148,7 @@
   // inline escalation, restoring the element's own inline alignment value.
   const PIN_PROPS = ["margin-left", "margin-right", "padding-left", "padding-right"];
   const pinAttr = (prop) => "data-rastyar-pin-" + prop;
+  const pinOursAttr = (prop) => "data-rastyar-pin-ours-" + prop;
 
   function pinInline(el, prop, value) {
     const attr = pinAttr(prop);
@@ -1103,6 +1157,9 @@
       const imp = el.style.getPropertyPriority(prop) === "important" ? "!" : "";
       el.setAttribute(attr, prev + imp);
     }
+    // Remember the value WE wrote, so restore can tell our pin apart
+    // from a newer value the site itself set after us.
+    el.setAttribute(pinOursAttr(prop), value);
     el.style.setProperty(prop, value, "important");
   }
 
@@ -1111,7 +1168,10 @@
     restoreInline(el, "direction", PREV_DIR_ATTR, "rtl");
     restoreInline(el, "text-align", PREV_ALIGN_ATTR, "right");
     restoreInline(el, "text-align-last", PREV_LAST_ATTR, "right");
-    for (const prop of PIN_PROPS) restoreInline(el, prop, pinAttr(prop), null);
+    for (const prop of PIN_PROPS) {
+      restoreInline(el, prop, pinAttr(prop), el.getAttribute(pinOursAttr(prop)));
+      el.removeAttribute(pinOursAttr(prop));
+    }
     restoreSmartLeading(el);
   }
 
@@ -1255,7 +1315,13 @@
       for (let i = 0; i < mutations.length; i++) pendingMutations.push(mutations[i]);
       if (!mutationTimer) mutationTimer = requestAnimationFrame(processMutations);
     });
-    mo.observe(root, { childList: true, characterData: true, subtree: true });
+    mo.observe(root, {
+      childList: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ["placeholder", "contenteditable", "hidden"],
+      subtree: true
+    });
     shadowObservers.set(root, mo);
     // The content-script stylesheet does not cross shadow boundaries — inject
     // the embedded copy so the applied classes actually style shadow content.
@@ -1379,6 +1445,11 @@
     observer.observe(document.body, {
       childList: true,
       characterData: true,
+      // placeholder/contenteditable/hidden changes carry no text
+      // mutation, yet they change the verdict. Our own writes never
+      // touch these three attributes, so this cannot self-trigger.
+      attributes: true,
+      attributeFilter: ["placeholder", "contenteditable", "hidden"],
       subtree: true
     });
   }
@@ -1605,6 +1676,8 @@
   // tick wherever focus happens to be.
   const RECENT_FIELD_LIMIT = 8;
   const recentFields = new Set(); // insertion-ordered LRU
+  const recentFieldSeen = new Map(); // field -> last touch/change time
+  const RECENT_FIELD_TTL_MS = 5 * 60 * 1000; // untouched fields leave the watch
 
   function ensureWatchTimer() {
     if (scanActive && !watchTimer) watchTimer = setInterval(watchTick, 350);
@@ -1617,8 +1690,11 @@
     if (tag === "INPUT" && !INPUT_TEXT_TYPES.has((el.getAttribute("type") || "").toLowerCase())) return;
     if (recentFields.has(el)) recentFields.delete(el);
     recentFields.add(el);
+    recentFieldSeen.set(el, Date.now());
     while (recentFields.size > RECENT_FIELD_LIMIT) {
-      recentFields.delete(recentFields.values().next().value);
+      const oldest = recentFields.values().next().value;
+      recentFields.delete(oldest);
+      recentFieldSeen.delete(oldest);
     }
     ensureWatchTimer();
   }
@@ -1662,7 +1738,15 @@
   }
 
   function watchTick() {
-    if (!scanActive || document.hidden) return;
+    if (!scanActive) return;
+    if (document.hidden) {
+      // A hidden tab pays no standing timer; visibilitychange re-arms.
+      if (watchTimer) {
+        clearInterval(watchTimer);
+        watchTimer = 0;
+      }
+      return;
+    }
     // 1. The focused element — what the user is working in right now.
     const ae = deepActiveElement();
     if (ae && ae.isContentEditable === true) {
@@ -1687,6 +1771,18 @@
     for (const f of recentFields) {
       if (!f.isConnected) {
         recentFields.delete(f);
+        recentFieldSeen.delete(f);
+        continue;
+      }
+      // A field untouched for minutes leaves the watch, so a page
+      // that went still eventually has no standing timer at all.
+      // The focused field is exempt while it holds focus.
+      if (
+        f !== ae &&
+        Date.now() - (recentFieldSeen.get(f) || 0) > RECENT_FIELD_TTL_MS
+      ) {
+        recentFields.delete(f);
+        recentFieldSeen.delete(f);
         continue;
       }
       if (candidates.indexOf(f) === -1) candidates.push(f);
@@ -1710,6 +1806,7 @@
       const snap = fieldSnapshot(f);
       if (watchSnapshots.get(f) === snap) continue;
       watchSnapshots.set(f, snap);
+      recentFieldSeen.set(f, Date.now()); // live field stays watched
       scheduleField(f);
     }
   }
@@ -1722,6 +1819,10 @@
       selTimer = 0;
       watchTick();
     });
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && scanActive && recentFields.size > 0) ensureWatchTimer();
   });
 
   function startWatchers() {
@@ -1740,6 +1841,7 @@
       selTimer = 0;
     }
     recentFields.clear();
+    recentFieldSeen.clear();
     stopSweep();
   }
 
@@ -1883,6 +1985,8 @@
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       toast.classList.remove("rastyar-toast-visible");
+      // Leave no trace behind: the toast element removes itself.
+      setTimeout(() => toast.remove(), 350);
     }, 1900);
   }
 
@@ -1914,6 +2018,20 @@
       verifyQueue.length = 0;
       verifyQueued.clear();
       removeBidiLayout(animate);
+      if (!fontActive()) {
+        // Fully off for this site: drop the injected shadow styles
+        // and observers too, so the DOM returns to the site's own.
+        // (With the font still on in page scope they stay — the
+        // shadow font rules live in that style element.)
+        for (const [root, mo] of shadowObservers) {
+          mo.disconnect();
+          try {
+            const style = root.querySelector("style[data-rastyar-bidi]");
+            if (style) style.remove();
+          } catch { /* detached root */ }
+        }
+        shadowObservers.clear();
+      }
     }
 
     // Keep the extension icon's badge in sync on every state change.
@@ -2027,9 +2145,30 @@
   // (collapsed sections, print-only blocks). Judge the whole document once
   // before the print dialog renders it, ignoring on-screen visibility, so a
   // printed selection stays right-aligned exactly like the page.
+  let printJudged = null; // blocks judged under print visibility
   window.addEventListener("beforeprint", () => {
     if (!scanActive || !document.body) return;
+    const before = new Set(document.querySelectorAll("." + MARKER_CLASS));
     applyBidiLayout(document.body, false, true);
+    printJudged = new Set(before);
+    document
+      .querySelectorAll("." + MARKER_CLASS)
+      .forEach((el) => printJudged.add(el));
+  });
+  window.addEventListener("afterprint", () => {
+    if (!printJudged) return;
+    const blocks = Array.from(printJudged).filter((el) => el.isConnected);
+    printJudged = null;
+    if (!scanActive) return;
+    // Re-judge under screen visibility, deepest first, so a block
+    // that was only visible in print never keeps a stale verdict.
+    const depth = (el) => {
+      let d = 0;
+      for (let n = el.parentElement; n; n = n.parentElement) d++;
+      return d;
+    };
+    blocks.sort((a, b) => depth(b) - depth(a));
+    for (const el of blocks) applyBlock(el, false);
   });
 
   // Stylesheets can land after the first pass (the engine boots as soon
@@ -2183,16 +2322,45 @@
 
   // ───────────────────────── Instant boot ─────────────────────────
   // No flash, no gap: three things happen in parallel with parsing.
-  //   1. The default font face is declared and preloaded synchronously
-  //      at document_start, so the first Persian glyph already paints
-  //      in the right family (the Persian-scoped selector matches
-  //      nothing until the engine marks a block, so a site where the
-  //      user disabled the font never sees a wrong frame).
+  //   1. The font face is declared synchronously at document_start
+  //      and the chosen family is preloaded as soon as the settings
+  //      confirm the font is on for this site and the page shows a
+  //      Persian signal, so the first Persian glyph paints in the
+  //      right family — while an English page, or a site where the
+  //      user disabled the font, loads no font file at all.
   //   2. Settings are fetched immediately, not after <body> exists —
   //      storage answers while the parser is still working.
   //   3. The verdict pass runs the moment <body> is inserted, and the
   //      mutation observer then keeps up chunk by chunk, ahead of
   //      paint. When the real settings land they simply re-apply.
+  // Preload gate: the chosen family is preloaded only once the real
+  // settings are known AND the font is on for this site AND the page
+  // shows a Persian signal (or a block was just judged Persian, or
+  // the scope is the whole page). An English page — or a site where
+  // the user turned the font off — loads no font file at all, and a
+  // user-chosen family is never preceded by a wrong-family preload.
+  function pageLooksPersian() {
+    try {
+      const html = document.documentElement;
+      const lang = (html && html.getAttribute("lang")) || "";
+      if (/^(fa|ar|ur|ps|ckb)\b/i.test(lang)) return true;
+      if (html && html.getAttribute("dir") === "rtl") return true;
+      if (RTL_HINT_RE.test(document.title || "")) return true;
+      if (document.body) {
+        return RTL_HINT_RE.test(cappedVisibleText(document.body, 4000));
+      }
+    } catch { /* restricted context */ }
+    return false;
+  }
+
+  function maybePrimeFont(confirmedPersian = false) {
+    if (!settingsLoaded || !fontActive()) return;
+    if (fontPrimedFamily === resolvedFontFamily()) return;
+    if (!confirmedPersian && fontScope !== "page" && !pageLooksPersian()) return;
+    fontPrimedFamily = resolvedFontFamily();
+    primeFont();
+  }
+
   function primeFont() {
     try {
       applyFont();
@@ -2244,7 +2412,12 @@
     broadcastState();
   }
 
-  primeFont();
+  // Declare the @font-face rules at document_start (no file loads
+  // until a Persian block actually uses the family); the preload
+  // itself waits for settings + a Persian signal (maybePrimeFont).
+  try {
+    applyFont();
+  } catch { /* restricted context */ }
   syncFromStorage(false, () => {
     if (document.body) bootApply();
     else whenBodyReady(bootApply);

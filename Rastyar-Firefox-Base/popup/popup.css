@@ -16,7 +16,7 @@
 /* Every bundled family is declared here too, so each font chip can
    show its own name in its own typeface; the rest of the popup UI
    stays Vazirmatn. */
-@font-face { font-family: "Estedad"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("../fonts/Estedad-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Estedad"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/Estedad-Regular.woff2") format("woff2"); }
 @font-face { font-family: "Estedad"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/Estedad-Bold.woff2") format("woff2"); }
 @font-face { font-family: "Shabnam"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/Shabnam-Bold.woff2") format("woff2"); }
 @font-face { font-family: "Sahel"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/Sahel-Bold.woff2") format("woff2"); }

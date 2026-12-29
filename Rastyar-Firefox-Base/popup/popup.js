@@ -7,7 +7,7 @@ const DEFAULT_SHORTCUT = {
   metaKey: false
 };
 
-const DEFAULT_ANIMATION = "blur";
+const DEFAULT_ANIMATION = "fade";
 
 const RS = globalThis.RASTYAR_SETTINGS;
 const FONT_CATALOG = (globalThis.RASTYAR_FONTS && globalThis.RASTYAR_FONTS.FONTS) || {};
@@ -422,7 +422,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   fontScope = RS.normalizeFontScope(settings.fontScope);
   setAnimUI(RS.normalizeAnimation(settings.animation || DEFAULT_ANIMATION));
-  shortcutDisplay.textContent = (settings.shortcut || DEFAULT_SHORTCUT).display;
+  shortcutDisplay.textContent = RS.normalizeShortcut(settings.shortcut).display;
   storedShortcutDisplay = shortcutDisplay.textContent;
   renderShortcutReset();
   renderFont();
@@ -448,7 +448,19 @@ document.addEventListener("DOMContentLoaded", async () => {
         pageDomain.title = url.hostname || "فایل محلی";
         const stateRes = await ensureContentScriptAndGetState(activeTabId);
         if (!stateRes) {
-          showNotice("مرورگر اجازه اجرای افزونه روی این صفحه را نمی‌دهد.");
+          // Firefox MV3 lets the user revoke host access after install;
+          // name that exact cause instead of a generic refusal.
+          let hostAccessRevoked = false;
+          try {
+            hostAccessRevoked =
+              chrome.permissions &&
+              (await chrome.permissions.contains({ origins: ["<all_urls>"] })) === false;
+          } catch { /* permissions API unavailable — generic notice below */ }
+          showNotice(
+            hostAccessRevoked
+              ? "دسترسی افزونه به سایت‌ها لغو شده است؛ از تنظیمات افزونه در مرورگر، دسترسی به همهٔ سایت‌ها را دوباره فعال کنید."
+              : "مرورگر اجازه اجرای افزونه روی این صفحه را نمی‌دهد."
+          );
         } else {
           pageSupported = true;
           liveEnabled = Boolean(stateRes.enabled);
@@ -705,8 +717,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       if ("defaultFont" in changes) defaultFont = RS.normalizeDefaultFont(changes.defaultFont.newValue, FONT_CATALOG);
       if ("fontScope" in changes) fontScope = RS.normalizeFontScope(changes.fontScope.newValue);
       if ("animation" in changes) setAnimUI(RS.normalizeAnimation(changes.animation.newValue));
-      if ("shortcut" in changes && changes.shortcut.newValue) {
-        storedShortcutDisplay = changes.shortcut.newValue.display || DEFAULT_SHORTCUT.display;
+      if ("shortcut" in changes) {
+        storedShortcutDisplay = RS.normalizeShortcut(changes.shortcut.newValue).display;
         if (!isRecording) shortcutDisplay.textContent = storedShortcutDisplay;
         renderShortcutReset();
       }
