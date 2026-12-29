@@ -97,6 +97,42 @@
   animation: rastyarSlide 0.4s cubic-bezier(0.22, 1, 0.36, 1) both !important;
 }
 
+/* 4. موج (Wave): blocks rise and settle like a soft wave. */
+@keyframes rastyarWave {
+  0% {
+    opacity: 0.3;
+    transform: translateY(7px);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rastyar-anim-wave {
+  animation: rastyarWave 0.45s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+/* 5. درخشش (Glow): a brief brightness bloom as the text re-anchors. */
+@keyframes rastyarGlow {
+  0% {
+    opacity: 0.45;
+    filter: brightness(1.45) saturate(1.25);
+  }
+  100% {
+    opacity: 1;
+    filter: brightness(1) saturate(1);
+  }
+}
+
+.rastyar-anim-glow {
+  animation: rastyarGlow 0.42s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
 /* Rastyar Toast Notification */
 #rastyar-toast {
   position: fixed !important;
