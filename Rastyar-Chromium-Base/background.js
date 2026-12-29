@@ -37,7 +37,7 @@ function setBadge(tabId, state) {
 // are dropped as redundant.
 function migrate() {
   try {
-    chrome.storage.sync.get(["siteStates", "mode", "font", "defaultFont", "animation", "lineHeight"], (res) => {
+    chrome.storage.sync.get(["siteStates", "mode", "font", "defaultFont", "animation", "lineHeight", "fontScope"], (res) => {
       if (chrome.runtime.lastError || !res) return;
       const patch = {};
       const remove = [];
@@ -45,6 +45,10 @@ function migrate() {
       // Line-height is fully automatic now (smart leading database);
       // the retired manual setting is dropped.
       if (res.lineHeight !== undefined) remove.push("lineHeight");
+      // Font scope is no longer a choice: the family always covers the
+      // whole page (code, icons and editors excepted), so the retired
+      // stored scope is dropped.
+      if (res.fontScope !== undefined) remove.push("fontScope");
       const catalog0 = globalThis.RASTYAR_FONTS && globalThis.RASTYAR_FONTS.FONTS;
       const effectiveDefault = RS.normalizeDefaultFont(res.defaultFont, catalog0);
       if (res.defaultFont !== undefined && res.defaultFont !== effectiveDefault) {
@@ -75,8 +79,16 @@ function migrate() {
       if (res.animation !== undefined && RS.normalizeAnimation(res.animation) !== res.animation) {
         patch.animation = RS.normalizeAnimation(res.animation);
       }
-      if (Object.keys(patch).length > 0) chrome.storage.sync.set(patch);
-      if (remove.length > 0) chrome.storage.sync.remove(remove);
+      const doRemove = () => { if (remove.length > 0) chrome.storage.sync.remove(remove); };
+      if (Object.keys(patch).length > 0) {
+        // Retired keys are removed only after the migrated values are
+        // safely stored, so a quota failure cannot lose them.
+        chrome.storage.sync.set(patch, () => {
+          if (!chrome.runtime.lastError) doRemove();
+        });
+      } else {
+        doRemove();
+      }
     });
   } catch {
     // Storage unavailable (restricted context) — content/popup also normalize
@@ -87,8 +99,9 @@ function migrate() {
 chrome.runtime.onInstalled.addListener(migrate);
 chrome.runtime.onStartup.addListener(migrate);
 
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+chrome.runtime.onMessage.addListener((message, sender) => {
   if (!message || !message.type) return false;
+  if (!sender || sender.id !== chrome.runtime.id) return false;
 
   if (message.type === "RASTYAR_STATE") {
     setBadge(sender.tab ? sender.tab.id : null, {
@@ -100,9 +113,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   // Popup-driven refresh: re-query the live state of the visible tab.
   if (message.type === "RASTYAR_BADGE_REFRESH") {
+    if (sender.tab) return false; // popup only, never a content script
     chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => {
       if (tab && tab.id != null) {
-        chrome.tabs.sendMessage(tab.id, { type: "RASTYAR_GET_STATE" }, (res) => {
+        chrome.tabs.sendMessage(tab.id, { type: "RASTYAR_GET_STATE" }, { frameId: 0 }, (res) => {
           void chrome.runtime.lastError;
           if (res) {
             setBadge(tab.id, {
@@ -118,3 +132,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   return false;
 });
+
+// A navigation starts with a clean badge; the new page's content
+// script writes its own state (system pages simply stay clean).
+if (chrome.tabs && chrome.tabs.onUpdated) {
+  chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
+    if (changeInfo.status === "loading") setBadge(tabId, null);
+  });
+}
