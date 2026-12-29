@@ -16,7 +16,7 @@
 /* Every bundled family is declared here too, so each font chip can
    show its own name in its own typeface; the rest of the popup UI
    stays Vazirmatn. */
-@font-face { font-family: "Estedad"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/Estedad-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Estedad"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("../fonts/Estedad-Regular.woff2") format("woff2"); }
 @font-face { font-family: "Estedad"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/Estedad-Bold.woff2") format("woff2"); }
 @font-face { font-family: "Shabnam"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/Shabnam-Bold.woff2") format("woff2"); }
 @font-face { font-family: "Sahel"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/Sahel-Bold.woff2") format("woff2"); }
@@ -210,11 +210,11 @@ kbd {
 }
 
 .popup-inner {
-  padding: 0 14px 5px;
+  padding: 0 14px 4px;
   display: flex;
   flex-direction: column;
   /* 6px keeps every card's 3px hard shadow clear of its neighbour */
-  gap: 6px;
+  gap: 5px;
 }
 
 /* ───────────────────────────── Header ───────────────────────────── */
@@ -231,7 +231,7 @@ kbd {
   align-items: center;
   gap: 10px;
   margin: 0 -14px;
-  padding: 6px 18px 7px;
+  padding: 5px 18px 6px;
   background: var(--header-glass);
   -webkit-backdrop-filter: blur(16px) saturate(1.7);
   backdrop-filter: blur(16px) saturate(1.7);
@@ -369,7 +369,7 @@ html[data-theme-mode="auto"] .icon-btn .icon-auto { display: block; }
   -webkit-backdrop-filter: blur(14px) saturate(1.5);
   backdrop-filter: blur(14px) saturate(1.5);
   box-shadow: var(--shadow-md), inset 0 1px 0 var(--rim);
-  padding: 8px 12px 9px;
+  padding: 7px 12px 8px;
 }
 
 .section-head {
@@ -377,7 +377,7 @@ html[data-theme-mode="auto"] .icon-btn .icon-auto { display: block; }
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 5px;
   padding: 0 2px;
 }
 
@@ -388,13 +388,26 @@ html[data-theme-mode="auto"] .icon-btn .icon-auto { display: block; }
   line-height: 1.45;
 }
 
-/* Card titles nudged: «تنظیمات سایت» a little left and up,
-   «خوانایی و نمایش» only up — one shared rhythm, nothing drifts. */
+/* Card title nudged: «تنظیمات سایت» a little left and up — one
+   shared rhythm, nothing drifts. */
 .matrix-head .kicker-title { transform: translate(-4px, -2px); }
 #font-card .section-head { position: relative; justify-content: center; }
-#font-card .section-title { font-size: 16px; text-align: center; }
+#font-card .section-title,
+.card-effect .section-title { font-size: 16px; line-height: 1.45; text-align: center; }
 #font-card .head-pill { position: absolute; left: 2px; top: 50%; transform: translateY(-50%); }
-.card-display .section-title { transform: translateY(-2px); }
+
+/* «جلوه» title rides dead-centre of its card, at exactly the same
+   size as «فونت» (shared rule above); the «همهٔ سایت‌ها» pill keeps
+   its spot on the left edge. */
+.card-effect .section-head { position: relative; justify-content: center; margin-bottom: 4px; }
+.card-effect .head-pill { position: absolute; left: 2px; top: 50%; transform: translateY(-50%); }
+
+/* Site card a touch shorter — vertical rhythm only, the horizontal
+   layout (columns, switches, labels) is untouched. */
+#site-card { padding-top: 5px; padding-bottom: 6px; }
+#site-card .matrix { gap: 1px; }
+#site-card .matrix-row { padding-top: 2px; padding-bottom: 2px; }
+#site-card .page-status { margin-top: 2px; padding-top: 3px; padding-bottom: 3px; }
 
 /* Tiny pill badge used in section heads */
 .head-pill {
@@ -437,24 +450,21 @@ html[data-theme-mode="auto"] .icon-btn .icon-auto { display: block; }
   grid-template-columns: 1fr 62px 62px;
   align-items: center;
   column-gap: 6px;
-  /* Physical paddings, RTL-aware by design: the label column starts at
-     the same inset as every sibling card title. */
+  /* Head and rows share the exact same inline padding and no border,
+     so each column label sits dead-centre over its own switch column. */
   padding-right: 8px;
-  padding-left: 10px;
-  /* The head carries the same transparent 2px border the rows draw, so
-     both grids line up to the pixel. */
-  border: 2px solid transparent;
+  padding-left: 8px;
 }
 
 .card-kicker.matrix-head {
-  margin: -1px 0 0;
+  margin: 0;
 }
 
-/* The grid's right padding is pulled back so «تنظیمات سایت» lands
+/* The title's right inset is pulled back so «تنظیمات سایت» lands
    exactly on the title column; the column labels live in the fixed
    columns and are unaffected. */
 .matrix-head .kicker-title {
-  margin-right: -10px;
+  margin-right: -8px;
 }
 
 .kicker-title {
@@ -481,22 +491,27 @@ html[data-theme-mode="auto"] .icon-btn .icon-auto { display: block; }
 .matrix {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .matrix-col {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-size: 9.5px;
   font-weight: 700;
   color: var(--text-dim);
   text-align: center;
   white-space: nowrap;
-  line-height: 1.4;
+  line-height: 1;
+  /* Optical ink centring for Vazirmatn, measured on the render. */
+  padding-top: 1px;
 }
 
 /* No dashed frames in the site card: rows sit clean on the card
    surface; hover keeps its soft tint only. */
 .matrix-row {
-  padding: 5px 8px;
+  padding: 3px 8px;
   border: none;
   border-radius: 14px;
   transition: background-color 0.18s;
@@ -545,8 +560,8 @@ html[data-theme-mode="auto"] .icon-btn .icon-auto { display: block; }
   display: flex;
   align-items: center;
   gap: 7px;
-  margin: 5px 2px 1px;
-  padding: 6px 9px;
+  margin: 3px 2px 0;
+  padding: 4px 9px;
   border-radius: 11px;
   font-size: 10.5px;
   font-weight: 700;
@@ -778,6 +793,9 @@ html[data-theme-mode="auto"] .icon-btn .icon-auto { display: block; }
 .font-tabs {
   gap: 7px;
   margin-bottom: 6px;
+  /* Inset on both sides: narrower, prettier tabs, still symmetric
+     and centred as a pair inside the card. */
+  padding: 0 26px;
 }
 
 .font-tabs .seg-btn {
@@ -786,58 +804,39 @@ html[data-theme-mode="auto"] .icon-btn .icon-auto { display: block; }
   border-radius: 12px;
 }
 
-.seg-sm .seg-btn {
-  height: 22px;
-  padding: 1px 9px 0;
-  font-size: 10.5px;
-}
+/* ───────────────────────── Effect card ───────────────────────── */
 
-/* ──────────────────────── Display card rows ──────────────────────── */
+/* Six effects in two tidy rows of three; every label centred.
+   Smaller chips keep the whole card shorter. */
+.card-effect { padding-top: 6px; padding-bottom: 7px; }
 
-.scope-row,
-.display-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 4px;
-  padding: 4px 2px;
-}
-
-.display-row + .display-row {
-  margin-top: 5px;
-}
-
-.scope-label {
-  font-size: 11.5px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-/* Effect chips: «بدون جلوه» is the longest label, so its column is
-   wider — the text never hugs the button's edges. */
 .anim-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr 1.45fr;
-  gap: 6px;
-  flex: 1;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  /* Inset on both sides: narrower effect chips, the two rows of
+     three stay tidy and centred inside the card. */
+  padding: 0 18px;
 }
 
 .anim-grid .chip {
-  height: 27px;
+  height: 23px;
   padding: 1px 4px 0;
   font-size: 10.5px;
+  border-radius: 10px;
 }
 
 /* ───────────────────────────── Shortcut ───────────────────────────── */
 
-/* Extra room above the shortcut box keeps its hard shadow clear of
-   the card's own shadow instead of merging with it. */
+/* The shortcut lives in its own card below the effect card. */
+.card-shortcut {
+  padding: 7px 12px;
+}
+
 .shortcut-row {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 9px;
 }
 
 .shortcut-row .shortcut-box {
@@ -850,7 +849,7 @@ html[data-theme-mode="auto"] .icon-btn .icon-auto { display: block; }
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 4px 10px;
+  padding: 3px 10px;
   border-radius: 15px;
   border: 2.5px solid var(--ink);
   background: var(--surface-2);
@@ -890,7 +889,7 @@ html[data-theme-mode="auto"] .icon-btn .icon-auto { display: block; }
 /* Fixed min-width keeps the keycap steady while live modifier previews
    flow through it during recording; the label sits dead-centre. */
 .shortcut-kbd {
-  height: 29px;
+  height: 27px;
   font-size: 12px;
   font-weight: 800;
   color: var(--tertiary-contrast);
@@ -952,12 +951,13 @@ html[data-theme-mode="auto"] .icon-btn .icon-auto { display: block; }
 /* Optical ink centring, measured on the rendered popup: each label's
    ink box sits dead-centre in its own frame, whatever its letters. */
 .head-pill { padding-top: 0.5px; }
-.card-display .head-pill { padding-top: 1.7px; }
-.seg-sm .seg-btn { padding-top: 2.5px; }
-#font-scope-page { padding-top: 6px; }
-.anim-grid .chip { padding-top: 3px; }
+.anim-grid .chip { padding-top: 1.6px; }
 .anim-grid .chip[data-anim="slide"],
-.anim-grid .chip[data-anim="none"] { padding-top: 0.7px; }
+.anim-grid .chip[data-anim="glow"],
+.anim-grid .chip[data-anim="none"] { padding-top: 0.5px; }
+/* «موج» has no ascender, so its ink rides low; bottom padding
+   lifts it back to dead-centre of the smaller chip. */
+.anim-grid .chip[data-anim="wave"] { padding-top: 0; padding-bottom: 3px; }
 .font-grid .chip[data-font="estedad"] { padding-top: 2.2px; }
 .font-grid .chip[data-font="amiri"] { padding-top: 0.2px; }
 .font-grid .chip[data-font="vazirmatn"] { padding-bottom: 2px; }

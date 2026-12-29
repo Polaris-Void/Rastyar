@@ -128,28 +128,24 @@
           <p class="font-hint" id="font-hint">—</p>
         </section>
 
-        <!-- 3. خوانایی و نمایش — تنظیم‌های همگانی -->
-        <section class="card card-display">
+        <!-- 3. جلوه — شش جلوهٔ راست‌چین‌شدن، تنظیم همگانی -->
+        <section class="card card-effect">
           <div class="section-head">
-            <h2 class="section-title">خوانایی و نمایش</h2>
+            <h2 class="section-title">جلوه</h2>
             <span class="head-pill">همهٔ سایت‌ها</span>
           </div>
-          <div class="scope-row">
-            <span class="scope-label">محدودهٔ فونت — همهٔ سایت‌ها</span>
-            <div class="seg seg-sm" role="group" aria-label="حوزهٔ اعمال فونت">
-              <button type="button" class="seg-btn is-active" id="font-scope-persian">فقط متن فارسی</button>
-              <button type="button" class="seg-btn" id="font-scope-page">همهٔ صفحه</button>
-            </div>
+          <div class="anim-grid" id="anim-grid">
+            <button type="button" class="chip" data-anim="blur">شفافیت</button>
+            <button type="button" class="chip" data-anim="fade">آرامش</button>
+            <button type="button" class="chip" data-anim="slide">لغزش</button>
+            <button type="button" class="chip" data-anim="wave">موج</button>
+            <button type="button" class="chip" data-anim="glow">درخشش</button>
+            <button type="button" class="chip" data-anim="none">بدون جلوه</button>
           </div>
-          <div class="display-row">
-            <span class="card-label">جلوهٔ راست‌چین‌شدن</span>
-            <div class="anim-grid" id="anim-grid">
-              <button type="button" class="chip" data-anim="fade">شفافیت</button>
-              <button type="button" class="chip" data-anim="blur">آرامش</button>
-              <button type="button" class="chip" data-anim="slide">لغزش</button>
-              <button type="button" class="chip" data-anim="none">بدون جلوه</button>
-            </div>
-          </div>
+        </section>
+
+        <!-- 4. میان‌بر کیبورد — کارت جداگانهٔ خودش -->
+        <section class="card card-shortcut">
           <div class="shortcut-row">
           <button type="button" class="shortcut-box" id="shortcut-box">
             <span class="shortcut-label">
